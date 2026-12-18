@@ -50,6 +50,7 @@ const graph = JSON.stringify({ '@context': 'https://schema.org', '@graph': [...e
     <title>{pageTitle}</title>
     <meta name="description" content={pageDescription} />
     <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'} />
+    <meta name="google-site-verification" content="L7E7jIF6zDzyyIRplCChUIKsV2Gz_fpPYE4ytg4qI6U" />
     <link rel="canonical" href={canonical} />
     {(noindex ? [] : altLocales).map((l) => (
       <link rel="alternate" hreflang={l} href={new URL(localeUrl(l, path), origin).href} />
