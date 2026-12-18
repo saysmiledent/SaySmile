@@ -32,7 +32,8 @@ const en: PagesContent = {
     "filters": {
       "hygiene": "Hygiene",
       "caries": "Cavities",
-      "restoration": "Restoration"
+      "restoration": "Restoration",
+      "orthodontics": "Orthodontics"
     },
     "before": "Before",
     "after": "After",
@@ -71,6 +72,10 @@ const en: PagesContent = {
       "restoreSteps": {
         "title": "Tooth restoration: stages",
         "text": "Photos of one case, stage by stage."
+      },
+      "orthodontics": {
+        "title": "Orthodontic treatment",
+        "text": "Photos of the patient at two stages of treatment."
       }
     },
     "steps": {
@@ -181,8 +186,8 @@ const en: PagesContent = {
       "description": "Professional hygiene from 4,500 RUB, cavity treatment from 7,000 RUB, whitening 20,000 RUB. Answers to common questions. GAM Clinic, St. Petersburg."
     },
     "gallery": {
-      "title": "Before and after: hygiene and caries work",
-      "description": "Photos before and after professional hygiene and cavity treatment under a rubber dam. Dentist in St. Petersburg."
+      "title": "Dental work before and after: hygiene, caries and orthodontics",
+      "description": "Photos before and after professional hygiene, cavity treatment and orthodontic treatment. Dentist in St. Petersburg."
     },
     "diplomas": {
       "title": "Dentist diplomas and certificates",

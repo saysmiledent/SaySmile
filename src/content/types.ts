@@ -12,7 +12,7 @@ export interface PagesContent {
   services: { lead: string; items: ServiceItem[]; soonTitle: string; soon: SoonItem[]; note: string; book: string; includes: string };
   gallery: {
     lead: string;
-    all: string; filters: { hygiene: string; caries: string; restoration: string };
+    all: string; filters: { hygiene: string; caries: string; restoration: string; orthodontics: string };
     before: string; after: string; drag: string; caseWord: string; note: string;
     texts: Record<string, CaseText>;
     steps: Record<string, string[]>;

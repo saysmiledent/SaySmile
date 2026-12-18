@@ -5,8 +5,8 @@ import type { Locale } from '../../i18n';
 const { lang } = Astro.props as { lang: Locale };
 const g = getPages(lang).gallery;
 const base = import.meta.env.BASE_URL;
-const src = (id: string, i: number) => `${base}img/gallery/${id}-${i}.webp`;
-const cats = ['hygiene', 'caries', 'restoration'] as const;
+const src = (id: string, i: number, format: 'webp' | 'jpeg' = 'webp') => `${base}img/gallery/${id}-${i}.${format}`;
+const cats = ['hygiene', 'caries', 'restoration', 'orthodontics'] as const;
 ---
 
 <section class="sheet" aria-label={g.all}>
@@ -24,8 +24,8 @@ const cats = ['hygiene', 'caries', 'restoration'] as const;
       <figure class:list={['case', { 'case--wide': c.kind === 'steps' }]} data-cat={c.cat} data-tilt="flat" data-reveal>
         {c.kind === 'pair' ? (
           <div class="cmp" style={`--r:${c.ratio}; --pos:50%`} data-cmp data-cursor={g.drag}>
-            <img class="cmp__img" src={src(c.id, 2)} alt={`${txt.title}: ${g.after}`} loading="lazy" decoding="async" />
-            <div class="cmp__before"><img class="cmp__img" src={src(c.id, 1)} alt={`${txt.title}: ${g.before}`} loading="lazy" decoding="async" /></div>
+            <img class="cmp__img" src={src(c.id, 2, c.format)} alt={`${txt.title}: ${g.after}`} loading="lazy" decoding="async" />
+            <div class="cmp__before"><img class="cmp__img" src={src(c.id, 1, c.format)} alt={`${txt.title}: ${g.before}`} loading="lazy" decoding="async" /></div>
             <span class="badge badge--b">{g.before}</span>
             <span class="badge badge--a">{g.after}</span>
             <i class="cmp__line" aria-hidden="true"></i>
@@ -35,7 +35,7 @@ const cats = ['hygiene', 'caries', 'restoration'] as const;
           <div class="steps" style={`--r:${c.ratio}; --n:${c.n}`}>
             {Array.from({ length: c.n }, (_, i) => (
               <div class="step">
-                <img src={src(c.id, i + 1)} alt={`${txt.title}: ${labels[i] ?? i + 1}`} loading="lazy" decoding="async" />
+                <img src={src(c.id, i + 1, c.format)} alt={`${txt.title}: ${labels[i] ?? i + 1}`} loading="lazy" decoding="async" />
                 <span class="badge badge--s">{labels[i] ?? i + 1}</span>
               </div>
             ))}
@@ -84,7 +84,7 @@ const cats = ['hygiene', 'caries', 'restoration'] as const;
     figs.forEach((fig) => {
       const show = f === 'all' || fig.dataset.cat === f;
       fig.hidden = !show;
-      if (show) gsap.fromTo(fig, { opacity: 0, y: 30, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: 'power3.out', clearProps: 'transform' });
+      if (show && !matchMedia('(prefers-reduced-motion: reduce)').matches) gsap.fromTo(fig, { opacity: 0, y: 30, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: 'power3.out', clearProps: 'transform' });
     });
   }));
 </script>
