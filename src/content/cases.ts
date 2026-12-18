@@ -2,7 +2,7 @@
 // kind 'pair'  = before / after slider (2 photos)
 // kind 'steps' = a sequence of photos of one case (3+ photos)
 export type CaseCat = 'hygiene' | 'caries' | 'restoration' | 'orthodontics';
-export interface CaseDef { id: string; cat: CaseCat; kind: 'pair' | 'steps'; n: number; text: string; ratio: string; format?: 'webp' | 'jpeg' }
+export interface CaseDef { id: string; cat: CaseCat; kind: 'pair' | 'steps'; n: number; text: string; ratio: string; format?: 'webp' | 'jpeg'; beforeAlignment?: { scale: number; x: number; y: number } }
 
 export const cases: CaseDef[] = [
   { id: 'h-lower-1', cat: 'hygiene', kind: 'pair', n: 2, text: 'hygieneLower', ratio: '3/2' },
@@ -19,5 +19,6 @@ export const cases: CaseDef[] = [
   { id: 'h-lower-4', cat: 'hygiene', kind: 'pair', n: 2, text: 'hygieneLower', ratio: '3/2' },
   { id: 'old-5', cat: 'hygiene', kind: 'pair', n: 2, text: 'plaque', ratio: '4/3' },
   { id: 'h-front-4', cat: 'hygiene', kind: 'pair', n: 2, text: 'hygieneFront', ratio: '3/2' },
-  { id: 'ortho-braces', cat: 'orthodontics', kind: 'pair', n: 2, text: 'orthodontics', ratio: '16/9', format: 'jpeg' },
+  // Display-only scale and position correction; keep both source photos unchanged.
+  { id: 'ortho-braces', cat: 'orthodontics', kind: 'pair', n: 2, text: 'orthodontics', ratio: '16/9', format: 'jpeg', beforeAlignment: { scale: 1.16, x: -7.9, y: -8.5 } },
 ];
