@@ -44,7 +44,7 @@ export function entityGraph(lang: Locale, origin: URL): Json[] {
   const clinic: Json = {
     '@type': ['Dentist', 'LocalBusiness'],
     '@id': `${abs(localeUrl('ru'), origin)}#clinic`,
-    name: lang === 'ru' ? 'SaySmile: стоматолог Сейван Хагдуст (GAM Clinic)' : lang === 'fa' ? 'SaySmile: دندانپزشک دکتر سیوان (کلینیک GAM)' : 'SaySmile: Dr. Seivan, dentist (GAM Clinic)',
+    name: lang === 'ru' ? 'SaySmile: стоматолог Сейван Хагдуст (GAM Clinic)' : lang === 'fa' ? 'SaySmile: دندانپزشک سیوان حق‌دوست (کلینیک GAM)' : 'SaySmile: Saywan Haghdoost, dentist (GAM Clinic)',
     url: home,
     image,
     telephone: c.phone,
@@ -77,9 +77,9 @@ export function entityGraph(lang: Locale, origin: URL): Json[] {
   const doctor: Json = {
     '@type': 'Person',
     '@id': `${abs(localeUrl('ru'), origin)}#doctor`,
-    name: lang === 'ru' ? 'Сейван Хагдуст' : t.hero.doctor,
-    givenName: lang === 'ru' ? 'Сейван' : undefined,
-    familyName: lang === 'ru' ? 'Хагдуст' : undefined,
+    name: lang === 'ru' ? 'Сейван Хагдуст' : lang === 'fa' ? 'سیوان حق‌دوست' : 'Saywan Haghdoost',
+    givenName: lang === 'ru' ? 'Сейван' : lang === 'fa' ? 'سیوان' : 'Saywan',
+    familyName: lang === 'ru' ? 'Хагдуст' : lang === 'fa' ? 'حق‌دوست' : 'Haghdoost',
     // every spelling the doctor confirmed (2026-11-20), so a search for any of them meets the same person
     alternateName: ['Сейван Хагдуст', 'Сейван ХагДуст', 'Сейван Хаг Дуст', 'Хаг Дуст Сейван', 'Хагдуст Сейван', 'Доктор Сейван', 'Saywan Haghdoost', 'Dr. Seivan', 'سیوان حق‌دوست'],
     jobTitle: t.hero.subtitle,

@@ -3,8 +3,8 @@ export default {
   htmlLang: 'en',
   label: 'English',
   meta: {
-    title: 'Dentist in St. Petersburg, Dr. Seivan | SaySmile',
-    description: 'Dr. Seivan, dental therapist and prosthodontist at GAM Clinic, St. Petersburg (Ligovsky Ave 232). Professional hygiene from 4,500 RUB, caries treatment from 7,000 RUB, whitening. Book via Telegram or WhatsApp.',
+    title: 'Saywan Haghdoost, dental therapist & prosthodontist',
+    description: 'Saywan Haghdoost, dental therapist and prosthodontist at GAM Clinic, St. Petersburg. Professional hygiene, caries treatment and tooth restoration. Book via Telegram or WhatsApp.',
   },
   nav: {
     about: 'About me',
@@ -18,9 +18,9 @@ export default {
   },
   navGroup: { about: 'About', clinic: 'Clinic', learn: 'Learn', contact: '' },
   hero: {
-    alt: 'Dr. Seivan, dentist',
+    alt: 'Saywan Haghdoost, dental therapist and prosthodontist',
     title: 'SaySmile',
-    doctor: 'Dr. Seivan',
+    doctor: 'Dr. Saywan Haghdoost',
     subtitle: 'Dental therapist and prosthodontist',
     cta: 'Book a visit',
   },

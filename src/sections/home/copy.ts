@@ -87,10 +87,10 @@ const ru: HomeCopy = {
 const en: HomeCopy = {
   loading: 'Loading',
   hero: {
-    label: 'SaySmile dentistry',
-    title: 'Calm dental care, with every step explained',
+    label: 'GAM Clinic, St. Petersburg',
+    title: 'Saywan Haghdoost, dental therapist and prosthodontist',
     text: 'Professional cleaning, caries treatment and tooth restoration in St. Petersburg. Under local anaesthesia, with pauses whenever you ask.',
-    note: 'Open daily, 9:00–21:00',
+    note: "Clinic open daily, 9:00–21:00. Confirm the doctor's appointment time when booking.",
     book: 'Book a visit',
     more: 'Services and prices',
     linksLabel: 'Site sections',
@@ -113,7 +113,7 @@ const en: HomeCopy = {
   photoAlt: 'Restored back tooth under a rubber dam',
   about: {
     label: 'About the doctor',
-    text: 'I am a restorative dentist and prosthodontist. I treat under local anaesthesia and pause whenever you ask. Before each step I explain what I am doing and why.',
+    text: 'I am Saywan Haghdoost, a dental therapist and prosthodontist. I treat under local anaesthesia and pause whenever you ask. Before each step I explain what I am doing and why.',
     book: 'Book a visit',
     prices: 'Prices',
     stats: {
@@ -126,9 +126,9 @@ const en: HomeCopy = {
   team: {
     label: 'Doctor',
     title: 'The doctor you see at every visit',
-    text: 'Dr. Seivan, restorative dentist and prosthodontist.',
+    text: 'Saywan Haghdoost, dental therapist and prosthodontist.',
     all: 'All diplomas',
-    portraitAlt: 'Dr. Seivan',
+    portraitAlt: 'Saywan Haghdoost, dentist',
     diploma: 'Dental degree, 2025',
     accreditation: 'Specialist accreditation, 2025',
   },
@@ -150,10 +150,10 @@ const en: HomeCopy = {
 const fa: HomeCopy = {
   loading: 'در حال بارگذاری',
   hero: {
-    label: 'دندانپزشکی SaySmile',
-    title: 'درمان آرام دندان، با توضیح هر مرحله',
+    label: 'کلینیک GAM، سن‌پترزبورگ',
+    title: 'سیوان حق‌دوست، دندانپزشک ترمیمی و ارتوپد',
     text: 'جرم‌گیری حرفه‌ای، درمان پوسیدگی و ترمیم دندان در سن‌پترزبورگ. با بی‌حسی موضعی و مکث هر وقت که بخواهید.',
-    note: 'پذیرش هر روز، ۹ تا ۲۱',
+    note: 'کلینیک هر روز از ۹ تا ۲۱ باز است. ساعت نوبت دکتر را هنگام رزرو هماهنگ کنید.',
     book: 'رزرو نوبت',
     more: 'خدمات و قیمت‌ها',
     linksLabel: 'بخش‌های سایت',
@@ -176,7 +176,7 @@ const fa: HomeCopy = {
   photoAlt: 'دندان آسیای ترمیم‌شده زیر رابردم',
   about: {
     label: 'درباره‌ی پزشک',
-    text: 'من دندانپزشک ترمیمی و پروتز هستم. با بی‌حسی موضعی درمان می‌کنم و هر وقت بخواهید مکث می‌کنم. پیش از هر مرحله توضیح می‌دهم چه کاری انجام می‌دهم و چرا.',
+    text: 'من سیوان حق‌دوست، دندانپزشک ترمیمی و ارتوپد هستم. با بی‌حسی موضعی درمان می‌کنم و هر وقت بخواهید مکث می‌کنم. پیش از هر مرحله توضیح می‌دهم چه کاری انجام می‌دهم و چرا.',
     book: 'رزرو نوبت',
     prices: 'قیمت‌ها',
     stats: {
@@ -189,9 +189,9 @@ const fa: HomeCopy = {
   team: {
     label: 'پزشک',
     title: 'پزشکی که در هر جلسه می‌بینید',
-    text: 'دکتر سیوان، دندانپزشک ترمیمی و پروتز.',
+    text: 'دکتر سیوان حق‌دوست، دندانپزشک ترمیمی و ارتوپد.',
     all: 'همه‌ی مدارک',
-    portraitAlt: 'دکتر سیوان',
+    portraitAlt: 'سیوان حق‌دوست، دندانپزشک',
     diploma: 'مدرک دندانپزشکی، ۲۰۲۵',
     accreditation: 'اعتبارنامه‌ی تخصصی، ۲۰۲۵',
   },

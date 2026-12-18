@@ -2,7 +2,7 @@ import type { PagesContent } from './types';
 
 const en: PagesContent = {
   about: {
-    lead: 'Dental therapist and prosthodontist at GAM Clinic in St. Petersburg. Calm treatment, never rushed.',
+    lead: 'Saywan Haghdoost, dental therapist and prosthodontist at GAM Clinic in St. Petersburg. Calm treatment, never rushed.',
     facts: [
       { title: 'Comfort', text: 'Treatment under local anesthesia, with pauses whenever you ask.' },
       { title: 'Atmosphere', text: 'Drinks are offered to patients at the clinic.' },
@@ -173,8 +173,8 @@ const en: PagesContent = {
   },
   seo: {
     "about": {
-      "title": "Dr. Seivan, dentist in St. Petersburg",
-      "description": "About the doctor: education, treatment approach and accreditation in general practice dentistry. Appointments at GAM Clinic, Ligovsky Ave. 232."
+      "title": "Saywan Haghdoost, dental therapist and prosthodontist",
+      "description": "About Saywan Haghdoost: education, treatment approach and general practice dentistry accreditation. Appointments at GAM Clinic, Ligovsky Ave. 232, St. Petersburg."
     },
     "services": {
       "title": "Services and prices: hygiene, caries, whitening",
