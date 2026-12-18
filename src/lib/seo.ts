@@ -37,7 +37,8 @@ export function entityGraph(lang: Locale, origin: URL): Json[] {
   const home = abs(localeUrl(lang), origin);
   const a = address[lang];
   const c = site.contacts;
-  const sameAs = [c.telegram, site.instagram, site.instagramRu, 'https://gamclinic.pro/'];
+  const clinicSameAs = ['https://gamclinic.pro/'];
+  const doctorSameAs = [c.telegram, site.instagram, site.instagramRu, 'https://prodoctorov.ru/spb/vrach/1430098-hag/'];
   const image = abs(`${import.meta.env.BASE_URL}og-image.jpg`, origin);
 
   const clinic: Json = {
@@ -60,7 +61,7 @@ export function entityGraph(lang: Locale, origin: URL): Json[] {
     }],
     makesOffer: offers(lang),
     employee: { '@id': `${abs(localeUrl('ru'), origin)}#doctor` },
-    sameAs,
+    sameAs: clinicSameAs,
   };
 
   const credentials = docs
@@ -89,7 +90,7 @@ export function entityGraph(lang: Locale, origin: URL): Json[] {
     knowsAbout: ['Restorative dentistry', 'Prosthodontics', 'Professional dental hygiene', 'Caries treatment'],
     hasCredential: credentials,
     alumniOf: { '@type': 'CollegeOrUniversity', name: 'Saint Petersburg State Pediatric Medical University (SPbGPMU)' },
-    sameAs,
+    sameAs: doctorSameAs,
   };
 
   const website: Json = {
