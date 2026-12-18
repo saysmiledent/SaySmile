@@ -120,7 +120,6 @@ export function faqPage(items: { q: string; a: string }[]): Json {
 // The research library as an ItemList of the real papers it summarises (each points at the original DOI).
 export function libraryList(lang: Locale, name: string, path: string, origin: URL): Json {
   return {
-    '@context': 'https://schema.org',
     '@type': 'CollectionPage',
     name,
     url: abs(path, origin),

@@ -29,7 +29,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
             {list.map((t) => (
               <li class="topic" data-reveal>
                 <a href={localeUrl('fa', `tutorials/${t.id}/`)}>
-                  <img src={`${base}/videos/${t.id}.jpg`} alt="" width="720" height="1280" loading="lazy" decoding="async" />
+                  <img src={`${base}/videos/${t.id}.jpg`} alt={t.title} width="720" height="1280" loading="lazy" decoding="async" />
                   <span class="topic__body">
                     <strong>{t.title}</strong>
                     <span class="topic__d">{t.blurb}</span>
