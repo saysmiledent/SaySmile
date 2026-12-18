@@ -27,7 +27,7 @@ const en: PagesContent = {
     note: 'There are contraindications. A specialist consultation is required.',
   },
   gallery: {
-    "lead": "Photos before and after treatment. Drag the slider to compare.",
+    "lead": "Photos of clinical cases and treatment stages. Drag the slider on comparison images.",
     "all": "All",
     "filters": {
       "hygiene": "Hygiene",
@@ -75,6 +75,10 @@ const en: PagesContent = {
       "hygieneAfterBraces": {
         "title": "Professional hygiene after braces removal",
         "text": "Photos from before brace removal and after professional hygiene."
+      },
+      "hygieneProtocol": {
+        "title": "Professional hygiene photo protocol",
+        "text": "Front and side views recorded during one visit."
       }
     },
     "steps": {
@@ -88,6 +92,11 @@ const en: PagesContent = {
         "Stage 2",
         "Stage 3",
         "Stage 4"
+      ],
+      "hygieneProtocol": [
+        "Front view",
+        "Side view 1",
+        "Side view 2"
       ]
     }
   },

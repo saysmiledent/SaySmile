@@ -21,4 +21,5 @@ export const cases: CaseDef[] = [
   { id: 'h-front-4', cat: 'hygiene', kind: 'pair', n: 2, text: 'hygieneFront', ratio: '3/2' },
   // Align the molar landmarks in the display; keep both source photos unchanged.
   { id: 'ortho-braces', cat: 'hygiene', kind: 'pair', n: 2, text: 'hygieneAfterBraces', ratio: '16/9', format: 'jpeg', beforeAlignment: { scale: 1.16, x: 0, y: 6, rotation: 1 } },
+  { id: 'hygiene-protocol', cat: 'hygiene', kind: 'steps', n: 3, text: 'hygieneProtocol', ratio: '3/2', format: 'jpeg' },
 ];
