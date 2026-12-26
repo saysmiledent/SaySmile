@@ -2,6 +2,7 @@
 import { getPages } from '../../content';
 import { site, contactLinks } from '../../config/site';
 import { getDictionary, type Locale } from '../../i18n';
+import { serviceCopy, serviceSlugs, serviceUrl } from '../../lib/service-pages';
 const { lang } = Astro.props as { lang: Locale };
 const t = getDictionary(lang);
 const p = getPages(lang).services;
@@ -24,6 +25,7 @@ const split = (v: string) => { const m = v.match(/^(\D*?)(\d.*)$/); return m ? [
             <div class="card__side">
               <span class="price" aria-label={s.price}>{split(s.price)[0]}<bdi>{split(s.price)[1]}</bdi></span>
               <span class="tag">{s.time}</span>
+              <a class="card__more" href={serviceUrl(lang, serviceSlugs[i])}>{serviceCopy[lang].more}: {s.title}</a>
               {book && <a class="btn btn--arrow" href={book.href} target="_blank" rel="noopener" data-magnetic="0.25">{p.book}</a>}
             </div>
           </article>
@@ -80,6 +82,7 @@ const split = (v: string) => { const m = v.match(/^(\D*?)(\d.*)$/); return m ? [
   html[lang='fa'] .card__title { line-height: 1.4; letter-spacing: 0; }
   .card p { margin: 0 0 0.6rem; max-width: 52ch; }
   .card__detail { opacity: 0.8; font-size: 0.98rem; }
+  .card__more { font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
   .card__side { display: grid; justify-items: start; gap: 0.8rem; min-width: 13rem; }
   .price { font-size: clamp(1.8rem, 3.4vw, 2.6rem); font-weight: 400; letter-spacing: -0.02em; line-height: 1; color: var(--primary); }
   .card--1 .price { color: #27272a; }

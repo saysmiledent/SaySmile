@@ -1,0 +1,77 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from './PageHero.astro';
+import { getPages } from '../content';
+import { getDictionary, localeUrl, sectionUrl, type Locale } from '../i18n';
+import { contactLinks } from '../config/site';
+import { breadcrumb, faqPage } from '../lib/seo';
+import { serviceCopy, serviceFaqIndices, servicePath, serviceSlugs, serviceUrl, type ServiceSlug } from '../lib/service-pages';
+
+interface Props { lang: Locale; service: ServiceSlug }
+const { lang, service } = Astro.props;
+const p = getPages(lang);
+const t = getDictionary(lang);
+const copy = serviceCopy[lang];
+const i = serviceSlugs.indexOf(service);
+const item = p.services.items[i];
+const title = copy.titles[i];
+const links = contactLinks().filter((l) => l.id !== 'email');
+const questions = [...serviceFaqIndices[i], 4, 5, 6].map((n) => p.faq.items[n]);
+const schema = [
+  breadcrumb([
+    { name: 'SaySmile', path: localeUrl(lang) },
+    { name: t.nav.services, path: sectionUrl(lang, 'services') },
+    { name: item.title, path: serviceUrl(lang, service) },
+  ], Astro.site!),
+  faqPage(questions),
+];
+const description = `${item.text} ${item.price}. ${p.contact.address}.`;
+---
+<Base lang={lang} current="services" path={servicePath(service)} title={title} description={description} schema={schema}>
+  <PageHero lang={lang} title={title} lead={item.text} back={{ href: sectionUrl(lang, 'services'), label: t.nav.services }} />
+  <section class="sheet" aria-label={copy.price}>
+    <div class="container service-intro">
+      <article>
+        <h2>{p.services.includes}</h2>
+        <p>{item.detail}</p>
+        <p>{p.services.note}</p>
+        <a class="service-link" href={sectionUrl(lang, 'about')}>{t.hero.doctor} · {t.nav.about}</a>
+        <a class="service-link" href={sectionUrl(lang, 'diplomas')}>{t.nav.diplomas}</a>
+        {i !== 2 && <a class="service-link" href={sectionUrl(lang, 'gallery')}>{t.nav.gallery}</a>}
+      </article>
+      <article class="service-book">
+        <h2>{copy.price}</h2>
+        <bdi class="service-price">{item.price}</bdi>
+        <span class="tag">{item.time}</span>
+        <p>{p.contact.address}</p>
+        <div class="service-links">
+          {links.map((l) => <a class="btn" href={l.href} rel="noopener" target={l.id !== 'phone' ? '_blank' : undefined}>{p.services.book} · {t.contactLabels[l.id]}</a>)}
+        </div>
+        <a class="service-link" href={sectionUrl(lang, 'contact')}>{t.nav.contact}</a>
+      </article>
+    </div>
+  </section>
+  <section class="sheet sheet--b">
+    <div class="container service-faq">
+      <h2>{p.faq.title}</h2>
+      {questions.map((f) => <div><h3>{f.q}</h3><p>{f.a}</p></div>)}
+      <h2>{copy.related}</h2>
+      <ul>
+        {serviceSlugs.filter((slug) => slug !== service).map((slug) => <li><a class="service-link" href={serviceUrl(lang, slug)}>{p.services.items[serviceSlugs.indexOf(slug)].title}</a></li>)}
+      </ul>
+    </div>
+  </section>
+</Base>
+<style>
+  .service-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.5rem, 5vw, 4rem); align-items: start; }
+  .service-intro h2, .service-faq h2 { font-size: clamp(1.5rem, 3vw, 2.2rem); font-weight: 500; }
+  .service-book { display: grid; gap: .9rem; justify-items: start; border: 1px solid var(--line); background: var(--surface); padding: clamp(1.25rem, 4vw, 2.5rem); border-radius: var(--radius-lg); }
+  .service-book h2, .service-book p { margin: 0; }
+  .service-price { font-size: clamp(1.6rem, 4vw, 2.5rem); font-weight: 500; }
+  .service-links { display: flex; flex-wrap: wrap; gap: .75rem; }
+  .service-link { display: block; width: fit-content; padding-block: .4rem; text-decoration: underline; text-underline-offset: 4px; }
+  .service-faq { display: grid; gap: 1rem; max-width: 62rem; }
+  .service-faq h3 { font-size: 1.15rem; }
+  .service-faq p { max-width: 70ch; }
+  @media (max-width: 760px) { .service-intro { grid-template-columns: 1fr; } }
+</style>

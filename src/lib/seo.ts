@@ -38,7 +38,7 @@ export function entityGraph(lang: Locale, origin: URL): Json[] {
   const a = address[lang];
   const c = site.contacts;
   const clinicSameAs = ['https://gamclinic.pro/'];
-  const doctorSameAs = [c.telegram, site.instagram, site.instagramRu, 'https://prodoctorov.ru/spb/vrach/1430098-hag/'];
+  const doctorSameAs = [c.telegram, site.instagram, site.instagramRu, site.prodoctorov];
   const image = abs(`${import.meta.env.BASE_URL}og-image.jpg`, origin);
 
   const clinic: Json = {

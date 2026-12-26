@@ -2,6 +2,8 @@
 // "The doctor you see at every visit": a deep green card, then the doctor's portrait and his two main
 // documents as cards of the same height (reference: the team row).
 import { homeCopy } from './copy';
+import { site } from '../../config/site';
+import { serviceCopy } from '../../lib/service-pages';
 import { sectionUrl, type Locale } from '../../i18n';
 interface Props { lang: Locale }
 const { lang } = Astro.props;
@@ -30,5 +32,8 @@ const docs = [
         <figcaption>{d.label}</figcaption>
       </figure>
     ))}
+  </div>
+  <div class="h-wrap h-doc__review">
+    <a class="btn" href={site.prodoctorov} target="_blank" rel="noopener">{serviceCopy[lang].review}</a>
   </div>
 </section>
