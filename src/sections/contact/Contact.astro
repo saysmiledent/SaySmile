@@ -2,6 +2,7 @@
 import { getPages } from '../../content';
 import { getDictionary, type Locale } from '../../i18n';
 import { contactLinks, site } from '../../config/site';
+import { serviceCopy } from '../../lib/service-pages';
 const { lang } = Astro.props as { lang: Locale };
 const t = getDictionary(lang);
 const p = getPages(lang).contact;
@@ -28,6 +29,7 @@ const map = 'https://yandex.ru/maps/?text=' + encodeURIComponent('Лиговск
         </li>
       ))}
     </ul>
+    <p class="review-link"><a class="btn" href={site.prodoctorov} target="_blank" rel="noopener">{serviceCopy[lang].review}</a></p>
   </div>
 </section>
 

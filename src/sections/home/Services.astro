@@ -4,6 +4,7 @@
 import { homeCopy } from './copy';
 import { getPages } from '../../content';
 import { sectionUrl, type Locale } from '../../i18n';
+import { serviceSlugs, serviceUrl } from '../../lib/service-pages';
 interface Props { lang: Locale }
 const { lang } = Astro.props;
 const c = homeCopy[lang];
@@ -15,7 +16,7 @@ const photos = [null, 'caries-dam-2', null, null, 'restore-steps-4', null];
 const cards = [
   ...p.items.map((s) => ({ title: s.title, text: s.text, price: s.price, soon: false })),
   ...p.soon.map((s) => ({ title: s.title, text: s.text, price: '', soon: true })),
-].map((s, i) => ({ ...s, n: String(i + 1).padStart(2, '0'), photo: photos[i] ? `${base}img/gallery/${photos[i]}.webp` : null, tone: i === 0 ? 'light' : photos[i] ? 'photo' : i % 2 ? 'deep' : 'green' }));
+].map((s, i) => ({ ...s, href: s.soon ? href : serviceUrl(lang, serviceSlugs[i]), n: String(i + 1).padStart(2, '0'), photo: photos[i] ? `${base}img/gallery/${photos[i]}.webp` : null, tone: i === 0 ? 'light' : photos[i] ? 'photo' : i % 2 ? 'deep' : 'green' }));
 ---
 <section class="h-svc" data-h-rail>
   <div class="h-svc__pin" data-h-rail-pin>
@@ -36,7 +37,7 @@ const cards = [
             <p class="h-card__text">{s.text}</p>
             <div class="h-card__foot">
               <span>{s.soon ? c.services.soon : s.price}</span>
-              <a class="h-card__go" href={href} aria-label={`${c.services.more}: ${s.title}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg></a>
+              <a class="h-card__go" href={s.href} aria-label={`${c.services.more}: ${s.title}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg></a>
             </div>
           </li>
         ))}

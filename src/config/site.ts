@@ -10,6 +10,7 @@ export const site = {
     email: 'dr.seivan@mail.ru',
     phone: '+79939813183',
   },
+  prodoctorov: 'https://prodoctorov.ru/spb/vrach/1430098-hag/',
   instagram: 'https://www.instagram.com/saywan_h/',
   /** Russian patient page (reels on the Russian tutorials page) */
   instagramRu: 'https://www.instagram.com/dr.say1/',

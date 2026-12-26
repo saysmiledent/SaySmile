@@ -1,0 +1,11 @@
+---
+import ServicePage from '../../../../components/ServicePage.astro';
+import { serviceSlugs } from '../../../../lib/service-pages';
+import type { Locale } from '../../../../i18n';
+export function getStaticPaths() {
+  const langs: Locale[] = ['fa', 'en'];
+  return langs.flatMap((lang) => serviceSlugs.map((service) => ({ params: { lang, service }, props: { lang, service } })));
+}
+const { lang, service } = Astro.props;
+---
+<ServicePage lang={lang} service={service} />

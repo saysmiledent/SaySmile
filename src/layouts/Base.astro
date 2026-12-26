@@ -139,6 +139,7 @@ const graph = JSON.stringify({ '@context': 'https://schema.org', '@graph': [...e
           else if (h.indexOf('mailto:') === 0) g = 'click_email';
           else if (h.indexOf('tel:') === 0) g = 'click_phone';
           else if (h.indexOf('instagram.com') > -1) g = 'click_instagram';
+          else if (h.indexOf('https://prodoctorov.ru/') === 0) g = 'click_prodoctorov';
           if (g) ym(113992874, 'reachGoal', g);
         });
       })();

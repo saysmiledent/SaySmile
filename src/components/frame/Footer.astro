@@ -2,6 +2,7 @@
 import { site, contactLinks } from '../../config/site';
 import { getDictionary, localeUrl, sectionUrl, visibleSections, type Locale } from '../../i18n';
 import { getPages } from '../../content';
+import { serviceCopy } from '../../lib/service-pages';
 
 interface Props { lang: Locale }
 const { lang } = Astro.props;
@@ -45,6 +46,7 @@ const book = links[0];
         </a>
       ))}
       <a href={site.instagram} rel="noopener" target="_blank">Instagram</a>
+      <a class="footer__review" href={site.prodoctorov} rel="noopener" target="_blank">{serviceCopy[lang].review}</a>
     </div>
   </div>
 
@@ -80,6 +82,7 @@ const book = links[0];
   .footer__muted { margin: 0.25rem 0 0; opacity: 0.7; }
   .footer__col { display: flex; flex-direction: column; gap: 0.5rem; }
   .footer__col a { opacity: 0.75; width: fit-content; position: relative; transition: opacity 0.2s, color 0.2s; }
+  .footer__col a.footer__review { opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
   .footer__col a:hover { opacity: 1; color: var(--accent); }
   .footer__bottom { position: relative; z-index: 1; margin-top: 2.5rem; padding-block: 1.25rem; border-top: 1px solid rgb(255 255 255 / 0.14); opacity: 0.75; }
   .footer__disc { margin: 0 0 0.5rem; font-size: 0.88rem; max-width: 70ch; }
