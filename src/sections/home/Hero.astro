@@ -35,7 +35,12 @@ const [name, role, intro, place] = {
         ))}
       </div>
     </div>
-    <img src={portrait.src} width={portrait.width} height={portrait.height} alt={name} fetchpriority="high" />
+    <div class="bust" data-bust={import.meta.env.BASE_URL+'models/Seivan.glb'} tabindex="0" role="group"
+      aria-label={{ru:'Портрет врача. Поверните мышью, пальцем или стрелками.', fa:'برای چرخاندن مدل بکشید یا از کلیدهای جهت استفاده کنید.',en:'Drag or use arrow keys to rotate the portrait.'}[lang]}>
+      <img src={portrait.src} width={portrait.width} height={portrait.height} alt={name} fetchpriority="high" />
+      <canvas width="900" height="1080" aria-hidden="true"></canvas>
+      <button type="button" class="zoom" aria-pressed="false" aria-label={{ru:'Увеличить портрет',fa:'بزرگ‌نمایی پرتره',en:'Enlarge portrait'}[lang]}>⤢</button>
+    </div>
   </div>
 </section>
 <style>
@@ -48,7 +53,11 @@ h1:lang(fa), h1 span:lang(fa) {letter-spacing:normal;line-height:1.55}
 p {color:var(--h-muted);max-width:49ch;line-height:1.7}
 .h-actions {margin:1.5rem 0 2rem;gap:1.5rem}
 .cases,.fees a {color:inherit;text-decoration:underline;text-underline-offset:.3em}
-img {width:100%;height:auto;align-self:end;max-height:79svh;object-fit:contain;object-position:center bottom}
+.bust {position:relative;width:min(100%,65svh);aspect-ratio:5/6;align-self:end;justify-self:center}
+.bust img,.bust canvas {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none}
+.bust:not(.ready) canvas,.bust.ready img {visibility:hidden}
+.bust.ready {cursor:grab;touch-action:pan-y pinch-zoom}
+.bust.ready:active {cursor:grabbing}
 details {border-top:1px solid var(--h-line);font-size:1rem}
 summary {display:flex;align-items:center;gap:.7rem;min-height:3.5rem;cursor:pointer;list-style:none}
 summary::-webkit-details-marker {display:none}
@@ -57,16 +66,22 @@ details[open] summary::after {content:'−'}
 summary bdi {margin-inline-start:auto;white-space:nowrap;font-size:.9em}
 details p {margin:0}
 details a {display:inline-block;padding:.75rem 0 1.25rem}
+.zoom {display:none}
 @media(max-width:850px){
+.bust.ready .zoom {position:absolute;display:grid;place-items:center;top:0;inset-inline-end:0;cursor:pointer;background:var(--h-bg1);color:var(--h-ink);width:40px;height:40px;font-size:1.35rem;border-radius:50%;border:1px solid var(--h-line)}
+.intro:has(.expanded) h1 {grid-column:1/-1}
+.intro .bust.expanded {grid-column:1/-1;grid-row:3;width:min(95%,360px)}
 .intro {grid-template-columns:1fr auto;gap:0;min-height:0;padding-top:calc(var(--header-h) + 2rem)}
 .lead {display:contents}
 .lead>* {grid-column:1/-1}
 h1 {grid-column:1;grid-row:2;font-size:clamp(1.6rem,6.6vw,2.4rem);padding-inline-end:.4rem}
 h1 span {font-size:1rem;line-height:1.35}
-img {grid-column:2;grid-row:2;width:min(30vw,150px)}
+.bust {grid-column:2;grid-row:2;width:min(34vw,165px)}
 .lead>p {margin:.8rem 0 0}
 .fees {padding-bottom:2rem}
 summary {font-size:.92rem;gap:.4rem}
 .h-actions {gap:1rem}
 }
 </style>
+
+<script>import "./bust.js";</script>
