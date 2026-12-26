@@ -1,35 +1,72 @@
 ---
-// Home hero (reference: Dantora). Text on the reading side, the particle molar on the other, overflowing
-// the top edge; site sections listed in the lower corner. See molar.ts and home.ts.
 import { homeCopy } from './copy';
-import { contactLinks } from '../../config/site';
+import { getPages } from '../../content';
 import { getDictionary, sectionUrl, type Locale } from '../../i18n';
+import { serviceSlugs, serviceUrl, serviceCopy } from '../../lib/service-pages';
+import portrait from '../about/assets/doctor-yaw-4.webp';
 interface Props { lang: Locale }
 const { lang } = Astro.props;
 const c = homeCopy[lang];
 const t = getDictionary(lang);
-const book = contactLinks()[0];
-const links = (['services', 'gallery', 'diplomas', 'articles', 'contact'] as const).map((id) => ({ href: sectionUrl(lang, id), label: t.nav[id] }));
+const items = getPages(lang).services.items;
+const [name, role, intro, place] = {
+  ru: ['Сейван Хагдуст', 'Стоматолог в Санкт-Петербурге', 'После осмотра объясню, какие зубы требуют лечения и почему. Вместе обсудим, с чего начать и сколько это будет стоить. Можно говорить по-русски или на фарси.', 'Лиговский пр., 232'],
+  fa: ['دکتر سیوان حق‌دوست', 'دندانپزشک فارسی‌زبان در سن‌پترزبورگ', 'می‌توانید به فارسی یا روسی با من صحبت کنید. بعد از معاینه، با هم بررسی می‌کنیم از کجا شروع کنیم و هر مرحله چقدر هزینه دارد.', 'خیابان لیگوفسکی، ۲۳۲'],
+  en: ['Saywan Haghdoost', 'Dentist in Saint Petersburg', 'I’ll show you what I see during your examination. We’ll talk through where to start and what each step costs. We can speak Russian or Persian.', '232 Ligovsky Prospekt']
+}[lang];
 ---
-<section class="h-hero" data-h-hero>
-  <canvas class="h-hero__canvas" data-molar="hero" data-src={`${import.meta.env.BASE_URL}models/molar.bin`} aria-hidden="true"></canvas>
-  <div class="h-wrap h-hero__inner">
-    <div class="h-hero__copy">
-      <p class="h-label h-in" style="--d:0">{c.hero.label}</p>
-      <h1 class="h-hero__title h-in" style="--d:1">{c.hero.title}</h1>
-      <p class="h-hero__text h-in" style="--d:2">{c.hero.text}</p>
-    </div>
-    <div class="h-hero__foot">
-      <div class="h-hero__start h-in" style="--d:3">
-        <p class="h-hero__note"><span>{c.hero.note}</span><i aria-hidden="true"></i></p>
-        <div class="h-actions">
-          {book && <a class="h-btn" href={book.href} target="_blank" rel="noopener">{c.hero.book}</a>}
-          <a class="h-btn h-btn--soft" href={sectionUrl(lang, 'services')}>{c.hero.more}</a>
-        </div>
+<section class="welcome" data-h-hero>
+  <div class="h-wrap intro">
+    <div class="lead">
+      <a class="h-label" href={sectionUrl(lang,'contact')}><bdi>GAM Clinic</bdi> · {place}</a>
+      <h1>{name}<span>{role}</span></h1>
+      <p>{intro}</p>
+      <div class="h-actions">
+        <a class="h-btn" href={sectionUrl(lang,'contact')}>{c.hero.book}</a>
+        <a class="cases" href={sectionUrl(lang,'gallery')}>{t.nav.gallery}</a>
       </div>
-      <nav class="h-hero__links h-in" style="--d:4" aria-label={c.hero.linksLabel}>
-        {links.map((l) => <a href={l.href}>{l.label}</a>)}
-      </nav>
+      <div class="fees">
+        {items.map((s,i) => (
+          <details name="treatment">
+            <summary><span>{s.title}</span><bdi>{s.price}</bdi></summary>
+            <p>{s.detail} · {s.time}</p>
+            <a href={serviceUrl(lang, serviceSlugs[i])}>{serviceCopy[lang].more} · {s.title}</a>
+          </details>
+        ))}
+      </div>
     </div>
+    <img src={portrait.src} width={portrait.width} height={portrait.height} alt={name} fetchpriority="high" />
   </div>
 </section>
+<style>
+.welcome {background:linear-gradient(155deg,var(--h-bg0),var(--h-bg1));color:var(--h-ink)}
+.intro {display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:4vw;padding-top:calc(var(--header-h) + 3rem);min-height:90svh}
+.lead {padding-bottom:3rem}
+h1 {font-weight:450;font-size:clamp(2rem,4.6vw,4.9rem);line-height:1.16;letter-spacing:-.045em;margin:1.35rem 0}
+h1 span {display:block;font-size:.48em;letter-spacing:-.015em;margin-top:.6rem;color:var(--h-muted)}
+h1:lang(fa), h1 span:lang(fa) {letter-spacing:normal;line-height:1.55}
+p {color:var(--h-muted);max-width:49ch;line-height:1.7}
+.h-actions {margin:1.5rem 0 2rem;gap:1.5rem}
+.cases,.fees a {color:inherit;text-decoration:underline;text-underline-offset:.3em}
+img {width:100%;height:auto;align-self:end;max-height:79svh;object-fit:contain;object-position:center bottom}
+details {border-top:1px solid var(--h-line);font-size:1rem}
+summary {display:flex;align-items:center;gap:.7rem;min-height:3.5rem;cursor:pointer;list-style:none}
+summary::-webkit-details-marker {display:none}
+summary::after {content:'+';font-size:1.4rem}
+details[open] summary::after {content:'−'}
+summary bdi {margin-inline-start:auto;white-space:nowrap;font-size:.9em}
+details p {margin:0}
+details a {display:inline-block;padding:.75rem 0 1.25rem}
+@media(max-width:850px){
+.intro {grid-template-columns:1fr auto;gap:0;min-height:0;padding-top:calc(var(--header-h) + 2rem)}
+.lead {display:contents}
+.lead>* {grid-column:1/-1}
+h1 {grid-column:1;grid-row:2;font-size:clamp(1.6rem,6.6vw,2.4rem);padding-inline-end:.4rem}
+h1 span {font-size:1rem;line-height:1.35}
+img {grid-column:2;grid-row:2;width:min(30vw,150px)}
+.lead>p {margin:.8rem 0 0}
+.fees {padding-bottom:2rem}
+summary {font-size:.92rem;gap:.4rem}
+.h-actions {gap:1rem}
+}
+</style>

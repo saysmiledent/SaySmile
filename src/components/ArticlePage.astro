@@ -1,4 +1,5 @@
 ---
+import { serviceSlugs, serviceUrl, serviceCopy } from '../lib/service-pages';
 import Base from '../layouts/Base.astro';
 import PageHero from './PageHero.astro';
 import { getPages } from '../content';
@@ -15,6 +16,12 @@ interface Props { lang: Locale; article: Article }
 const { lang, article } = Astro.props;
 const t = getDictionary(lang);
 const p = getPages(lang).articles;
+const relatedService = [
+  ['professional-hygiene','routine-scale-and-polish-for-adults','floss-and-interdental-brushes'],
+  ['caries-treatment','rubber-dam','rubber-dam-for-fillings','treating-cavities-which-approach','tooth-decay-a-full-overview'],
+  ['teeth-whitening','tooth-whitening-what-we-know-now','whitening-at-home-or-in-the-clinic','over-the-counter-whitening-products','whitening-agents-and-carrier-gels']
+].findIndex(slugs => slugs.includes(article.slug));
+const service = getPages(lang).services.items[relatedService];
 const a = article.text[lang];
 const path = `articles/${article.slug}/`;
 const origin = Astro.site!;
@@ -140,6 +147,7 @@ const schema = [
         </aside>
       )}
 
+      {service && <p><a href={serviceUrl(lang, serviceSlugs[relatedService])}>{service.title} · {serviceCopy[lang].price} · <bdi>{service.price}</bdi></a></p>}
       <p class="disc">{p.disclaimer}</p>
       {book && <p><a class="btn" href={book.href} target="_blank" rel="noopener">{t.hero.cta}</a></p>}
     </div>
