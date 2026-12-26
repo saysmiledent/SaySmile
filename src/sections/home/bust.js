@@ -1,5 +1,5 @@
 // Fixed layout of the bundled Seivan GLB. Keep the portrait visible until the first draw.
-async function mount(el) {
+async function renderer(el) {
  const canvas=el.querySelector('canvas'), gl=canvas.getContext('webgl',{alpha:true,antialias:true})
  if(!gl)return
  const response=await fetch(el.dataset.bust)
@@ -42,20 +42,56 @@ async function mount(el) {
  for(const wrap of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,wrap,gl.CLAMP_TO_EDGE)
  gl.enable(gl.DEPTH_TEST)
  const yaw=gl.getUniformLocation(program,'yaw')
- let current=0,target=0,frame=0
- const reduced=matchMedia('(prefers-reduced-motion: reduce)')
- function draw(){
-  frame=0;current+=reduced.matches?target-current:(target-current)*.17
-  if(Math.abs(target-current)<.001)current=target
-  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(yaw,current)
+ const paint=angle=>{
+  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+  gl.uniform1f(yaw,angle)
   gl.drawElements(gl.TRIANGLES,accessors[2].count,gl.UNSIGNED_SHORT,0)
-  if(current!==target)frame=requestAnimationFrame(draw)
  }
- function turn(x){target=Math.max(-1,Math.min(1,x))*.42;if(!frame)frame=requestAnimationFrame(draw)}
- draw()
- if(gl.getError()!==gl.NO_ERROR||gl.isContextLost())return
+ paint(0)
+ if(gl.getError()===gl.NO_ERROR&&!gl.isContextLost())return paint
+}
+
+async function mount(el){
+ const canvas=el.querySelector('canvas')
+ let paint=await renderer(el).catch(()=>null)
+ async function fallback(){
+  const strip=new Image()
+  strip.src=el.dataset.strip
+  await strip.decode()
+  el.classList.add('strip')
+  el.style.backgroundImage='url("'+strip.src+'")'
+  paint=angle=>{
+   const i=Math.round(12+12*angle/.42)
+   el.style.backgroundPosition=(i%5*25)+'% '+(Math.floor(i/5)*25)+'%'
+  }
+  paint(0)
+ }
+ if(!paint)await fallback()
+ else canvas.addEventListener('webglcontextlost',()=>fallback().catch(()=>el.classList.remove('ready')))
  el.classList.add('ready')
- canvas.addEventListener('webglcontextlost',()=>el.classList.remove('ready'))
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ let current=0,target=0,frame=0,start=0
+ function draw(now){
+  frame=0
+  if(start&&!reduced.matches){
+   const t=Math.min(1,(now-start)/4400)
+   current=target=.4*Math.sin(t*Math.PI*2)
+   if(t>=1)start=0
+  }else{
+   start=0
+   current+=reduced.matches?target-current:(target-current)*.17
+   if(Math.abs(target-current)<.001)current=target
+  }
+  paint(current)
+  if(start||current!==target)frame=requestAnimationFrame(draw)
+ }
+ function turn(x){start=0;target=Math.max(-1,Math.min(1,x))*.42;if(!frame)frame=requestAnimationFrame(draw)}
+ const observer=new IntersectionObserver(([entry])=>{
+  if(!entry.isIntersecting)return
+  observer.disconnect()
+  if(!reduced.matches&&!frame){start=performance.now();frame=requestAnimationFrame(draw)}
+ })
+ observer.observe(el)
  let drag=null
  const zoom=el.querySelector('.zoom')
  zoom.addEventListener('click',()=>{
@@ -63,9 +99,11 @@ async function mount(el) {
   zoom.setAttribute('aria-pressed',String(big))
   zoom.textContent=big?'−':'⤢'
   turn(0)
+  if(big&&!reduced.matches)start=performance.now()
  })
  el.addEventListener('pointerdown',e=>{
   if(e.target===zoom)return
+  turn(current/.42)
   drag={id:e.pointerId,x:e.clientX,angle:current/.42}
   el.setPointerCapture(e.pointerId)
  })
@@ -76,7 +114,7 @@ async function mount(el) {
   else if(!drag&&e.pointerType==='mouse'&&!reduced.matches)turn((e.clientX-r.left-r.width/2)/Math.max(r.width*.7,innerWidth*.45))
  },{passive:true})
  el.addEventListener('lostpointercapture',()=>{drag=null})
- document.documentElement.addEventListener('pointerleave',()=>{if(!drag)turn(0)})
+ document.documentElement.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!drag)turn(0)})
  el.addEventListener('keydown',e=>{
   if(['ArrowLeft','ArrowRight','Home','Escape'].includes(e.key)){
    e.preventDefault();turn(e.key==='ArrowLeft'?target/.42-.33:e.key==='ArrowRight'?target/.42+.33:0)
