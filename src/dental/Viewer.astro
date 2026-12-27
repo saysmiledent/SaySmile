@@ -1,0 +1,129 @@
+---
+import { interfaceText, topics, type Lang } from './topics';
+interface Props { lang:Lang; model:string; atlas?:boolean }
+const {lang,model,atlas=false}=Astro.props;
+const words=interfaceText[lang];
+const list=topics(lang).filter(m=>atlas||m.id===model);
+const item=list.find(m=>m.id===model)??list[0];
+---
+{item && <section id="dental-3d" class="dental" aria-label={words[0]} data-models={JSON.stringify(list)} data-id={item.id}>
+ <div class="container dental-slot">
+  <div class="viewer">
+   <div class="bar">
+    <strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 22 7.5v9L12 22 2 16.5v-9L12 2Zm0 20V12L2 7.5M12 12l10-4.5M7 5l10 4.5"/></svg>{words[0]}</strong>
+    {atlas && <div class="browse">
+     <button data-do="prev" aria-label={words[2]}><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+     <label><select aria-label={words[1]}>{list.map(m=><option value={m.id} selected={m.id===item.id}>{m.title}</option>)}</select><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></label>
+     <button data-do="next" aria-label={words[3]}><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+    </div>}
+   </div>
+   <div class="workspace">
+    <div class="explain" aria-live="polite">
+     <h2>{item.title}</h2><p>{item.description}</p>
+    </div>
+    <div class="stage">
+     <canvas tabindex="0" aria-label={item.title+' · '+words[4]}></canvas>
+     <div class="tools">
+      <button data-do="expand" aria-label={words[8]} data-close={words[9]} data-open={words[8]}><svg viewBox="0 0 24 24"><path class="open" d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5"/><path class="shut" d="M5 5l14 14m0-14L5 19"/></svg></button>
+      <button data-do="plus" aria-label={words[5]}><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+      <button data-do="minus" aria-label={words[6]}><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+      <button data-do="reset" aria-label={words[7]}><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1.4 7M4 4v6h6"/></svg></button>
+     </div>
+     <div class="hint"><svg viewBox="0 0 24 24"><path d="M9 6c-4 .5-7 2-7 5 0 3 4 5 10 5 5 0 10-2 10-5 0-2-2-4-7-5m-6 7 3 3-3 3"/></svg>{words[4]}</div>
+    </div>
+    <div class="timeline">
+     <button data-do="play" aria-label={words[10]} data-go={words[10]} data-pause={words[11]}><svg viewBox="0 0 24 24"><path class="start" d="M7 4v16l13-8z"/><path class="pause" d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg></button>
+     <div class="rail">
+      <input type="range" min="0" max="1000" step="1" value="0" aria-label={words[12]}/>
+      <div class="labels">{item.stages.map((s,i)=><button data-step={i}>{s}</button>)}</div>
+     </div>
+    </div>
+   </div>
+   <small>{words[13]}</small>
+  </div>
+ </div>
+ <dialog data-lenis-prevent aria-label={words[0]}></dialog>
+</section>}
+<script>
+ import { connect } from './interaction';
+ document.querySelectorAll<HTMLElement>('[data-models]').forEach(connect);
+</script>
+<style>
+ .dental{position:relative;z-index:2;background:var(--surface);color:var(--text);padding-block:clamp(3rem,6vw,6rem);scroll-margin-top:var(--header-h)}
+ .viewer{--mark:#2353cb;--ink:var(--text);display:grid;align-content:center;min-height:0;color:var(--ink);font-family:var(--font-main)}
+ :global(:root[data-theme=dark]) .viewer{--mark:#94bbff}
+ :lang(fa).viewer{font-family:var(--font-fa)}
+ .bar,.bar strong,.browse,.tools,.hint,.timeline,.labels{display:flex;align-items:center}
+ .bar{justify-content:space-between;gap:1rem}
+ .bar strong{font-size:clamp(.94rem,1.3vw,1.1rem);color:var(--mark);font-weight:550;gap:.65rem}
+ .viewer svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+ .bar strong svg{width:26px;height:26px}
+ .viewer button,.browse select{color:inherit;border:0;background:transparent;font:inherit;cursor:pointer;line-height:1.35}
+ .viewer button{display:inline-grid;place-items:center;padding:0;min-width:44px;min-height:44px;border-radius:100px;transition:background .22s,color .22s}
+ .viewer button:is(:hover,:focus-visible){color:var(--mark);background:var(--bg-soft)}
+ .viewer :focus-visible{outline:2px solid var(--mark);outline-offset:3px}
+ .browse{gap:4px}
+ .browse label{position:relative;background:var(--bg);border-radius:28px;display:grid;max-width:100%}
+ .browse select{appearance:none;min-height:46px;padding-inline:1.15rem 2.45rem;font-weight:550;max-width:21rem;text-overflow:ellipsis}
+ .browse option{color:var(--text);background:var(--surface)}
+ .browse label svg{position:absolute;inset-inline-end:.9rem;top:50%;transform:translateY(-50%);pointer-events:none;width:17px}
+ .browse:dir(rtl) button svg{transform:scaleX(-1)}
+ .workspace{display:grid;grid-template-columns:41% minmax(0,1fr);grid-template-rows:1fr auto;column-gap:3%;align-items:center}
+ .explain{align-self:end}
+ .explain h2{color:var(--ink);font-size:clamp(2rem,4.2vw,4.1rem);font-weight:460;letter-spacing:-.052em;line-height:1.04;margin:0 0 .4em;text-wrap:balance;overflow-wrap:anywhere}
+ .explain h2:lang(fa){font-weight:540;line-height:1.35;letter-spacing:normal}
+ .explain p{font-size:clamp(1.02rem,1.4vw,1.24rem);line-height:1.58;color:var(--text-muted);max-width:40ch}
+ .explain p:lang(fa){line-height:1.95}
+ .stage{position:relative;grid-area:1/2/3/3;height:clamp(390px,39vw,540px);min-width:0}
+ .stage:before{content:'';position:absolute;pointer-events:none;bottom:6%;width:48%;height:5%;left:26%;background:radial-gradient(closest-side,#2830281c,transparent);filter:blur(4px)}
+ .stage canvas{position:absolute;inset:0 auto auto 0;width:100%;height:95%;cursor:grab;touch-action:none;user-select:none;outline-offset:-3px}
+ .stage canvas:active{cursor:grabbing}
+ .tools{position:absolute;inset-inline-end:0;top:45%;transform:translateY(-50%);flex-direction:column;gap:5px}
+ .tools button{background:color-mix(in srgb,var(--bg) 88%,transparent)}
+ .hint{font-size:.875rem;gap:.5rem;color:var(--text-muted);position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:max-content;pointer-events:none}
+ .hint svg{width:19px}
+ .timeline{align-self:start;gap:1.35rem;margin:1.2rem 0 clamp(2.5rem,5vw,5rem);max-width:26rem}
+ .timeline button[data-do=play]{background:var(--mark);color:var(--surface);min-width:52px;min-height:52px}
+ .timeline button[data-do=play] svg{fill:currentColor;stroke-width:1}
+ .viewer .pause,.viewer .shut,.viewer [aria-pressed=true] .start,dialog[open] .open{display:none}
+ .viewer [aria-pressed=true] .pause,dialog[open] .shut{display:block}
+ .rail{flex:1;min-width:0}
+ .rail input{display:block;cursor:pointer;width:100%;height:28px;accent-color:var(--mark);margin:0}
+ .labels{justify-content:space-between;gap:8px}
+ .viewer .labels :global(button){min-height:32px;min-width:0;background:none;color:var(--text-muted);font-size:.925rem;font-weight:490;border:none;font-family:inherit;padding:0;cursor:pointer}
+ .viewer .labels :global(button[aria-current=true]){color:var(--mark);font-weight:650}
+ .viewer small{display:block;font-size:.81rem;line-height:1.55;color:var(--text-muted);margin-top:1.4rem}
+ dialog{position:fixed;inset:0;max-width:none;max-height:none;width:100%;height:100dvh;background:var(--surface);border:0;padding:0 4vw;margin:0;overscroll-behavior:contain}
+ dialog[open] .viewer{min-height:100%;max-width:1600px;margin:auto;padding-block:2rem}
+ dialog[open] .stage{height:72dvh}
+ dialog[open] .workspace{grid-template-columns:33% 64%}
+ @media(max-width:850px){
+  .workspace,dialog[open] .workspace{display:flex;flex-direction:column;align-items:stretch}
+  .bar{flex-wrap:wrap;gap:.85rem;margin-bottom:1.25rem}
+  .browse{width:100%;justify-content:space-between}
+  .browse label{min-width:0;flex:1}
+  .browse select{width:100%;max-width:none;min-width:0}
+  .explain{align-self:auto}
+  .explain h2{font-size:clamp(1.75rem,6vw,2.4rem);line-height:1.14;margin-bottom:.3em}
+  .explain p{font-size:1rem;max-width:56ch;margin:0}
+  .stage{height:clamp(300px,87vw,425px)}
+  .tools{gap:2px}
+  .tools button{min-width:40px;min-height:40px}
+  .tools svg{width:19px}
+  .timeline{align-self:auto;width:100%;margin:1rem auto 0;gap:1rem}
+  .timeline button[data-do=play]{min-width:46px;min-height:46px}
+  .viewer .labels :global(button){font-size:.865rem}
+  .viewer small{margin-top:1.25rem}
+  dialog[open] .stage{height:57dvh}
+  dialog[open] .explain p,dialog[open] small,dialog[open] .bar strong{display:none}
+  dialog[open] .bar{margin-bottom:8px}
+  dialog[open] .viewer{padding-block:.65rem}
+ }
+ @media(orientation:landscape) and (max-height:550px){
+  dialog[open] .workspace{display:grid;grid-template-columns:41% 56%}
+  dialog[open] .explain p,dialog[open] small,dialog[open] .bar strong{display:none}
+  dialog[open] .bar{max-width:340px}
+  dialog[open] .stage{height:76dvh}
+  dialog[open] .explain h2{font-size:1.6rem}
+ }
+</style>

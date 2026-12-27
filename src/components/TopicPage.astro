@@ -1,4 +1,5 @@
 ---
+import Viewer from '../dental/Viewer.astro';
 // One tutorial topic (Farsi): reel, slides, FAQ and the research articles behind it, all linked.
 import Base from '../layouts/Base.astro';
 import PageHero from './PageHero.astro';
@@ -107,6 +108,7 @@ const schema = [
     </div>
   </section>
 
+  <Viewer lang={lang} model={t.id} />
   <section class="sheet" aria-labelledby="faq-h">
     <div class="container narrow">
       <h2 class="sec-title" id="faq-h">پرسش‌های رایج</h2>

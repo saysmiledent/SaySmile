@@ -1,4 +1,6 @@
 ---
+import Viewer from '../dental/Viewer.astro';
+import { services as models, interfaceText } from '../dental/topics';
 import Base from '../layouts/Base.astro';
 import PageHero from './PageHero.astro';
 import { getPages } from '../content';
@@ -34,6 +36,7 @@ const description = `${item.text} ${item.price}. ${p.contact.address}.`;
       <article>
         <h2>{p.services.includes}</h2>
         <p>{item.detail}</p>
+        <a class="service-link" href="#dental-3d">{interfaceText[lang][14]}</a>
         <p>{p.services.note}</p>
         <a class="service-link" href={sectionUrl(lang, 'about')}>{t.hero.doctor} · {t.nav.about}</a>
         <a class="service-link" href={sectionUrl(lang, 'diplomas')}>{t.nav.diplomas}</a>
@@ -51,6 +54,7 @@ const description = `${item.text} ${item.price}. ${p.contact.address}.`;
       </article>
     </div>
   </section>
+  <Viewer lang={lang} model={models[i]} />
   <section class="sheet sheet--b">
     <div class="container service-faq">
       <h2>{p.faq.title}</h2>

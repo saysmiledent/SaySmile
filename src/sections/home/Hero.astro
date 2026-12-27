@@ -1,4 +1,5 @@
 ---
+import { interfaceText } from '../../dental/topics';
 // Home hero (reference: Dantora). Text on the reading side, the particle molar on the other, overflowing
 // the top edge; site sections listed in the lower corner. See molar.ts and home.ts.
 import { homeCopy } from './copy';
@@ -21,7 +22,7 @@ const links = (['services', 'gallery', 'diplomas', 'articles', 'contact'] as con
     </div>
     <div class="h-hero__foot">
       <div class="h-hero__start h-in" style="--d:3">
-        <p class="h-hero__note"><span>{c.hero.note}</span><i aria-hidden="true"></i></p>
+        <p class="h-hero__note"><span>{c.hero.note}</span><a class="explore-models" href="#dental-3d">{interfaceText[lang][0]}</a></p>
         <div class="h-actions">
           {book && <a class="h-btn" href={book.href} target="_blank" rel="noopener">{c.hero.book}</a>}
           <a class="h-btn h-btn--soft" href={sectionUrl(lang, 'services')}>{c.hero.more}</a>
@@ -33,3 +34,7 @@ const links = (['services', 'gallery', 'diplomas', 'articles', 'contact'] as con
     </div>
   </div>
 </section>
+<style>
+ .explore-models{font-weight:620;text-decoration:underline;text-underline-offset:4px;color:var(--h-ink);white-space:nowrap}
+ .h-hero__note{flex-wrap:wrap}
+</style>

@@ -1,4 +1,6 @@
 ---
+import Viewer from '../dental/Viewer.astro';
+import { forArticle, interfaceText } from '../dental/topics';
 import Base from '../layouts/Base.astro';
 import PageHero from './PageHero.astro';
 import { getPages } from '../content';
@@ -21,6 +23,7 @@ const origin = Astro.site!;
 const url = new URL(localeUrl(lang, path), origin).href;
 const book = contactLinks()[0];
 const lib = article.lib;
+const model = forArticle(article.slug);
 const lu = libraryArticleUi[lang];
 const catLabel = (id: string) => categories.find((c) => c.id === id)!.label[lang];
 // A retelling lists neighbours from the same topic first; the doctor's own articles list each other.
@@ -84,6 +87,7 @@ const schema = [
   <article class="sheet">
     <div class="container prose">
       <p class="lead">{a.lead}</p>
+      {model && <a href="#dental-3d">{interfaceText[lang][14]}</a>}
 
       <aside class="key" aria-label={p.keyTitle}>
         <h2>{p.keyTitle}</h2>
@@ -145,6 +149,7 @@ const schema = [
     </div>
 
   </article>
+  {model && <Viewer lang={lang} model={model} />}
 
   <section class="sheet sheet--c grain more" aria-label={lib ? lu.moreTitle : p.back}>
     <div class="container">
