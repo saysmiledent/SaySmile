@@ -5,8 +5,14 @@ const {lang,model,atlas=false}=Astro.props;
 const words=interfaceText[lang];
 const list=topics(lang).filter(m=>atlas||m.id===model);
 const item=list.find(m=>m.id===model)??list[0];
+const base=import.meta.env.BASE_URL.replace(/\/$/,'');
+const partLabels={
+ ru:['Все детали','Коронка','Винт','Абатмент','Имплантат','Загрузка модели…','Не удалось загрузить модель. Показана упрощённая схема.','Детали имплантата'],
+ fa:['همه قطعات','روکش','پیچ اتصال','اباتمنت','پایه ایمپلنت','در حال بارگیری مدل…','بارگیری مدل ناموفق بود. نمای ساده نمایش داده می‌شود.','قطعات ایمپلنت'],
+ en:['All parts','Crown','Fixation screw','Abutment','Implant','Loading model…','Model could not load. Simplified illustration shown.','Implant components']
+}[lang];
 ---
-{item && <section id="dental-3d" class="dental" aria-label={words[0]} data-models={JSON.stringify(list)} data-id={item.id}>
+{item && <section id="dental-3d" class="dental" aria-label={words[0]} data-models={JSON.stringify(list)} data-id={item.id} data-implant-url={base+'/models/SaySmile_Implant.glb'} data-implant-loading={partLabels[5]} data-implant-error={partLabels[6]}>
  <div class="container dental-slot">
   <div class="viewer">
    <div class="bar">
@@ -39,6 +45,10 @@ const item=list.find(m=>m.id===model)??list[0];
      </div>
     </div>
    </div>
+   <div class="implant-parts" data-implant-parts hidden aria-label={partLabels[7]}>
+    {['all','crown','screw','abutment','fixture'].map((part,i)=><button type="button" data-part={part} aria-pressed={i===0?'true':'false'}>{partLabels[i]}</button>)}
+   </div>
+   <p class="implant-status" role="status" data-implant-status hidden></p>
    <small>{words[13]}</small>
   </div>
  </div>
@@ -92,6 +102,11 @@ const item=list.find(m=>m.id===model)??list[0];
  .labels{justify-content:space-between;gap:8px}
  .viewer .labels :global(button){min-height:32px;min-width:0;background:none;color:var(--text-muted);font-size:.925rem;font-weight:490;border:none;font-family:inherit;padding:0;cursor:pointer}
  .viewer .labels :global(button[aria-current=true]){color:var(--mark);font-weight:650}
+ .implant-parts{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:1rem}
+ .implant-parts[hidden],.implant-status[hidden]{display:none}
+ .viewer .implant-parts button{border:1px solid var(--line);padding:.35rem .85rem;min-height:44px;font-size:.88rem}
+ .viewer .implant-parts button[aria-pressed=true]{color:var(--mark);border-color:var(--mark);background:var(--bg-soft)}
+ .implant-status{color:var(--text-muted);font-size:.875rem;margin:.5rem 0}
  .viewer small{display:block;font-size:.81rem;line-height:1.55;color:var(--text-muted);margin-top:1.4rem}
  dialog{position:fixed;inset:0;max-width:none;max-height:none;width:100%;height:100dvh;background:var(--surface);border:0;padding:0 4vw;margin:0;overscroll-behavior:contain}
  dialog[open] .viewer{min-height:100%;max-width:1600px;margin:auto;padding-block:2rem}
@@ -113,7 +128,12 @@ const item=list.find(m=>m.id===model)??list[0];
   .timeline{align-self:auto;width:100%;margin:1rem auto 0;gap:1rem}
   .timeline button[data-do=play]{min-width:46px;min-height:46px}
   .viewer .labels :global(button){font-size:.865rem}
-  .viewer small{margin-top:1.25rem}
+  .implant-parts{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:1rem}
+ .implant-parts[hidden],.implant-status[hidden]{display:none}
+ .viewer .implant-parts button{border:1px solid var(--line);padding:.35rem .85rem;min-height:44px;font-size:.88rem}
+ .viewer .implant-parts button[aria-pressed=true]{color:var(--mark);border-color:var(--mark);background:var(--bg-soft)}
+ .implant-status{color:var(--text-muted);font-size:.875rem;margin:.5rem 0}
+ .viewer small{margin-top:1.25rem}
   dialog[open] .stage{height:57dvh}
   dialog[open] .explain p,dialog[open] small,dialog[open] .bar strong{display:none}
   dialog[open] .bar{margin-bottom:8px}

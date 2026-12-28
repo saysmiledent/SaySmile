@@ -1,4 +1,5 @@
 import type { Mesh } from './geometry';
+import type { ImplantPart } from './implant-asset';
 type Topic={ id:string;title:string;description:string;stages:string[] };
 export function connect(root:HTMLElement){
  if(root.dataset.bound)return;
@@ -11,6 +12,22 @@ export function connect(root:HTMLElement){
  let topic=models.find(m=>m.id===root.dataset.id)!,progress=0,playing=false,stamp=0,frame=0,lastPaint=0;
  let visible=false,loaded=false,busy=false,previous='',mesh:Mesh,build:typeof import('./geometry').createModel,paint:ReturnType<typeof import('./render').renderer>;
  let settle=0;
+ let realImplant:Awaited<ReturnType<typeof import('./implant-asset').loadImplant>>|undefined, implantLoading=false, implantFailed=false, selectedPart:ImplantPart='all';
+ const partButtons=el('[data-implant-parts]'),implantStatus=el('[data-implant-status]');
+ function syncImplant(){
+  const active=topic.id==='implant';
+  partButtons.hidden=!active||!realImplant;
+  implantStatus.hidden=!active||(!implantLoading&&!implantFailed);
+  implantStatus.textContent=implantFailed?root.dataset.implantError!:root.dataset.implantLoading!;
+  partButtons.querySelectorAll<HTMLButtonElement>('[data-part]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.part===selectedPart)));
+ }
+ async function requestImplant(){
+  if(realImplant||implantFailed||implantLoading)return;
+  implantLoading=true;syncImplant();
+  try{const asset=await import('./implant-asset');realImplant=await asset.loadImplant(root.dataset.implantUrl!)}
+  catch(e){implantFailed=true;console.warn('SaySmile implant model:',e)}
+  finally{implantLoading=false;previous='';syncImplant();redraw()}
+ }
  const duration=()=>topic.id==='placement'?12600:5400;
  function labels(){
   const n=topic.stages.length-1;
@@ -20,8 +37,10 @@ export function connect(root:HTMLElement){
  }
  function redraw(fast=false){
   if(!loaded||!visible)return;
-  const key=topic.id+'/'+progress+'/'+fast;
-  if(previous!==key){mesh=build(topic.id,progress,fast);previous=key}
+  if(topic.id==='implant'&&!realImplant&&!implantFailed)void requestImplant();
+  const imported=topic.id==='implant'&&realImplant;
+  const key=topic.id+'/'+progress+'/'+(imported?'real/'+selectedPart:fast);
+  if(previous!==key){mesh=imported?realImplant!(progress,selectedPart):build(topic.id,progress,fast);previous=key}
   paint(mesh,view,fast);
  }
  function move(){
@@ -41,7 +60,7 @@ export function connect(root:HTMLElement){
   if(progress>=1)pause();else frame=requestAnimationFrame(animate)
  }
  function reset(){
-  pause();progress=0;Object.assign(view,{pitch:0,yaw:0,scale:1});labels();redraw();
+  pause();progress=0;selectedPart='all';syncImplant();Object.assign(view,{pitch:0,yaw:0,scale:1});labels();redraw();
  }
  function choose(id:string,updateURL=true){
   const next=models.find(m=>m.id===id);if(!next)return;
@@ -67,6 +86,9 @@ export function connect(root:HTMLElement){
  root.addEventListener('click',ev=>{
   const btn=(ev.target as Element).closest('button');if(!btn)return;
   const action=btn.dataset.do;
+  if(btn.dataset.part && topic.id==='implant' && realImplant){
+   pause();selectedPart=btn.dataset.part as ImplantPart;syncImplant();redraw();return;
+  }
   if(btn.dataset.step){pause();progress=Number(btn.dataset.step)/(topic.stages.length-1);labels();redraw()}
   if(action==='play'){
    if(playing){pause();redraw();return}
