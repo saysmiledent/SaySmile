@@ -10,7 +10,7 @@ export function parseRatio(value) {
   const a=match ? Number(match[1])/Number(match[2]) : Number(value);
   return finite(a)&&a>=0.35&&a<=3 ? a : NaN;
 }
-export function fitGalleryAlignment(before, after, aspect) {
+export function fitGalleryAlignment(before, after, aspect, options = {}) {
   if (!finite(aspect)||aspect<0.35||aspect>3||!Array.isArray(before)||!Array.isArray(after)||
       before.length!==after.length||before.length<3||before.length>20||
       !before.every(bounds)||!after.every(bounds)) return {ok:false,reason:'invalid-points'};
@@ -56,7 +56,73 @@ export function fitGalleryAlignment(before, after, aspect) {
     commonZoom=Math.max(commonZoom,d[0]>=0?d[0]/(aspect-q[0]):-d[0]/q[0],d[1]>=0?d[1]/(1-q[1]):-d[1]/q[1]);
   }
   commonZoom=Math.max(1,commonZoom*1.001); // tiny margin for rounding
-  const transform={scale,rotation,x,y,commonZoom,rms,maxError,errors};
+  let commonX=0,commonY=0;
+  if(options.crop==='overlap'){
+    // Largest aspect-preserving window inside the intersection of both frames, preserving
+    // all chosen landmarks. Move the shared window only if necessary to avoid excessive crop.
+    const ux=[a/det,b/det],uy=[-b/det,a/det];
+    const project=(u,p)=>u[0]*p[0]+u[1]*p[1];
+    const aligned=source.map(([u,v])=>[a*u-b*v+tx,b*u+a*v+ty]);
+    const landmarks=target.concat(aligned);
+    const minX=Math.min(...landmarks.map(p=>p[0])),maxX=Math.max(...landmarks.map(p=>p[0]));
+    const minY=Math.min(...landmarks.map(p=>p[1])),maxY=Math.max(...landmarks.map(p=>p[1]));
+    function clip(poly,n,limit){
+      const out=[];
+      for(let i=0;i<poly.length;i++){
+        const p=poly[i],q=poly[(i+1)%poly.length],dp=project(n,p)-limit,dq=project(n,q)-limit;
+        if(dp<=1e-10)out.push(p);
+        if((dp<0)!==(dq<0)&&Math.abs(dp-dq)>1e-14){
+          const k=dp/(dp-dq);out.push([p[0]+k*(q[0]-p[0]),p[1]+k*(q[1]-p[1])]);
+        }
+      }
+      return out;
+    }
+    function polygon(s){
+      const hx=aspect*s/2,hy=s/2;
+      const loX=Math.max(hx,maxX-hx),hiX=Math.min(aspect-hx,minX+hx);
+      const loY=Math.max(hy,maxY-hy),hiY=Math.min(1-hy,minY+hy);
+      if(loX>hiX||loY>hiY)return [];
+      let poly=[[loX,loY],[hiX,loY],[hiX,hiY],[loX,hiY]];
+      for(const [u,extent] of [[ux,aspect],[uy,1]]){
+        const e=Math.abs(u[0])*hx+Math.abs(u[1])*hy,shift=project(u,[tx,ty]);
+        poly=clip(poly,u,extent-e+shift);
+        poly=clip(poly,[-u[0],-u[1]],-e-shift);
+        if(!poly.length)return [];
+      }
+      return poly;
+    }
+    // With landmark containment, feasibility need not be monotonic at tiny windows.
+    // Scan from largest toward smaller, then refine only the first feasible interval.
+    let best=null,low=0,high=1;
+    for(let i=0;i<=200;i++){
+      const s=1-i/200,poly=polygon(s);
+      if(poly.length){best=poly;low=s;high=Math.min(1,s+.005);break}
+    }
+    if(best){
+      for(let i=0;i<35;i++){
+        const s=(low+high)/2,poly=polygon(s);
+        if(poly.length){low=s;best=poly}else high=s;
+      }
+      // Project original frame center to nearest point in the feasible polygon.
+      function near(p,q){
+        const d=[q[0]-p[0],q[1]-p[1]],dd=project(d,d);
+        const t=dd?Math.max(0,Math.min(1,project(d,[center[0]-p[0],center[1]-p[1]])/dd)):0;
+        return [p[0]+t*d[0],p[1]+t*d[1]];
+      }
+      const signs=best.map((p,i)=>{
+        const q=best[(i+1)%best.length];return (q[0]-p[0])*(center[1]-p[1])-(q[1]-p[1])*(center[0]-p[0]);
+      });
+      const inside=best.length>=3&&signs.every(v=>v>=-1e-9);
+      let c=inside?center:best.map((p,i)=>near(p,best[(i+1)%best.length])).sort((p,q)=>hypot(p[0]-center[0],p[1]-center[1])-hypot(q[0]-center[0],q[1]-center[1]))[0];
+      // The best polygon may be degenerate at optimum; choose its centroid if numerical
+      // center inclusion is ambiguous. A tiny extra zoom ensures no exposed background.
+      if(best.length<3||Math.abs(best.reduce((sum,p,i)=>{const q=best[(i+1)%best.length];return sum+p[0]*q[1]-p[1]*q[0]},0))<1e-12)c=centroid(best);
+      commonZoom=1.001/low;
+      commonX=(center[0]-c[0])*commonZoom/aspect*100;
+      commonY=(center[1]-c[1])*commonZoom*100;
+    }else commonZoom=Infinity;
+  }
+  const transform={scale,rotation,x,y,commonZoom,commonX,commonY,rms,maxError,errors};
   // Conservative display guardrails; an unsuitable viewpoint remains unsuitable.
   if(rms>1.5||maxError>3)return {ok:false,reason:'residual',...transform};
   if(scale<.67||scale>1.5||Math.abs(rotation)>25)return {ok:false,reason:'large-transform',...transform};
@@ -66,6 +132,6 @@ export function fitGalleryAlignment(before, after, aspect) {
 export function getReviewedAlignment(c) {
   const l=c?.alignmentLandmarks;
   if(!l||l.reviewed!==true||l.ratio!==c.ratio)return null;
-  const f=fitGalleryAlignment(l.before,l.after,parseRatio(c.ratio));
+  const f=fitGalleryAlignment(l.before,l.after,parseRatio(c.ratio),{crop:l.crop??'center'});
   return f.ok?f:null;
 }
