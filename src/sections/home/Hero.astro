@@ -1,6 +1,6 @@
 ---
 import { interfaceText } from '../../dental/topics';
-// Home hero (reference: Dantora). Text on the reading side, the particle molar on the other, overflowing
+// Home hero (reference: Dantora). Text on the reading side, the enamel molar on the other, overflowing
 // the top edge; site sections listed in the lower corner. See molar.ts and home.ts.
 import { homeCopy } from './copy';
 import { contactLinks } from '../../config/site';
@@ -13,7 +13,7 @@ const book = contactLinks()[0];
 const links = (['services', 'gallery', 'diplomas', 'articles', 'contact'] as const).map((id) => ({ href: sectionUrl(lang, id), label: t.nav[id] }));
 ---
 <section class="h-hero" data-h-hero>
-  <canvas class="h-hero__canvas" data-molar="hero" data-src={`${import.meta.env.BASE_URL}models/molar.bin`} aria-hidden="true"></canvas>
+  <canvas class="h-hero__canvas" data-mesh={`${import.meta.env.BASE_URL}models/enamel.dat`} aria-hidden="true"></canvas>
   <div class="h-wrap h-hero__inner">
     <div class="h-hero__copy">
       <p class="h-label h-in" style="--d:0">{c.hero.label}</p>
@@ -37,4 +37,17 @@ const links = (['services', 'gallery', 'diplomas', 'articles', 'contact'] as con
 <style>
  .explore-models{font-weight:620;text-decoration:underline;text-underline-offset:4px;color:var(--h-ink);white-space:nowrap}
  .h-hero__note{flex-wrap:wrap}
+</style>
+
+<script>
+  import { showTooth } from './enamel.js';
+  const canvas = document.querySelector<HTMLCanvasElement>('canvas[data-mesh]');
+  if (canvas) showTooth(canvas).catch(console.warn);
+</script>
+<style>
+  @media (max-width:859px) {
+    .h-hero { position:relative; }
+    .h-hero__inner { padding-bottom:calc(32svh + 2rem); }
+    .h-hero__canvas { inset:auto 0 0; height:32svh; }
+  }
 </style>

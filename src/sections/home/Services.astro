@@ -33,7 +33,10 @@ const cards = [
         {cards.map((s,i) => (
           <li class={`h-card h-card--${s.tone}`}>
             {s.photo && <img class="h-card__img" src={s.photo} alt="" loading="lazy" decoding="async" />}
-            <div class="model-top"><span class="h-card__n">{s.n}</span><a href="#dental-3d" data-dental-link={models[i]}>{interfaceText[lang][14]}</a></div>
+            <div class="model-top"><span class="service-mark">
+              <span class="service-art" aria-hidden="true" style={`background-image:url(${base}img/treatments.svg);background-position:${i*20}% center`}></span>
+              <span class="h-card__n">{s.n}</span>
+            </span><a href="#dental-3d" data-dental-link={models[i]}>{interfaceText[lang][14]}</a></div>
             <h3 class="h-card__title">{s.title}</h3>
             <p class="h-card__text">{s.text}</p>
             <div class="h-card__foot">
@@ -47,6 +50,8 @@ const cards = [
   </div>
 </section>
 <style>
+ .service-art{width:44px;height:44px;background-size:600% 100%;background-repeat:no-repeat;filter:drop-shadow(0 2px 2px #17271735)}
+ .service-mark{display:inline-flex;align-items:center;gap:.45rem}
  .model-top{display:flex;align-items:center;justify-content:space-between}
  .model-top a{font-size:.875rem;line-height:1.55;font-weight:600;display:inline-flex;align-items:center;gap:.45rem;color:inherit;text-decoration:underline;text-underline-offset:4px;padding-block:.42rem}
 </style>
