@@ -38,15 +38,16 @@ export async function showTooth(canvas) {
     varying vec3 n,p;
     void main(){
       vec3 N=normalize(n),V=vec3(0.,0.,1.);
-      float e=smoothstep(1.65,2.54,p.y-.32*cos(p.x*1.1));
+      float e=smoothstep(1.75,1.9,p.y-.25*cos(p.x*.67));
+      N=normalize(N+.013*vec3(sin(18.*p.x+cos(23.*p.y)),cos(24.*p.z+sin(32.*p.x)),0.));
       float edge=pow(1.-clamp(N.z,0.,1.),2.);
       float grain=sin(21.*p.x+sin(4.*p.y))*sin(37.*p.y+3.*p.z);
-      vec3 base=mix(vec3(.885,.757,.59),vec3(.973,.932,.838),e);
-      base=mix(base,vec3(.91,.952,.969),.58*smoothstep(3.,9.,p.y)+edge*.3);
+      vec3 base=mix(vec3(.87,.731,.654),vec3(.973,.932,.838),e);
+      base=mix(base,vec3(.992,.965,.953),.58*smoothstep(3.,9.,p.y)+edge*.3);
       float ao=mix(.65,1.,smoothstep(.2,2.6,abs(p.x)+.33*abs(p.y+2.))+.0);
-      vec3 L=normalize(vec3(-.72,.92,.72));
+      vec3 L=normalize(vec3(-.48,.55,.95));
       float key=.5+.5*dot(L,N);
-      vec3 c=base*(vec3(.36,.39,.43)+.55*key*key+.085*N.z)*ao;
+      vec3 c=base*(vec3(.54,.51,.49)+.39*key*key+.075*N.z)*ao;
       c+=vec3(.17,.18,.19)*pow(max(0.,dot(N,normalize(vec3(.85,.36,-.38)))),3.);
       vec3 R=reflect(-V,N);
       float occ=clamp(length(n),.28,1.);
@@ -54,9 +55,12 @@ export async function showTooth(canvas) {
       c*=mix(vec3(.64,.36,.15),vec3(1.),1.-stain);
       float soft=pow(max(0.,dot(R,L)),12.);
       float strip=exp(-55.*pow(abs(R.x+.52),2.)-5.*pow(abs(R.y-.52),2.))*smoothstep(0.,.42,R.z);
-      c+=(.06+.13*e)*(soft+1.48*strip)+edge*.074+grain*.002;
+      c+=(.096+.012*e)*(soft+1.48*strip)+edge*.074+grain*.006;
+      float line=sin(93.*p.y+3.*sin(p.x*1.5)+1.4*sin(4.*p.z)+sin(9.*p.x));
+      float fine=sin(55.*p.x+sin(26.*p.z)+2.*p.y);
+      c+=.009*mix(sin(53.*p.x+sin(7.*p.y)+sin(24.*p.z)+4.*sin(1.7*p.y+p.x)),line,e)+.022*pow(max(0.,dot(R,normalize(vec3(.64,.2,.7)))),22.);
       float spec=exp(-100.*abs(R.x-.61)-4.*abs(R.y-.24))*smoothstep(.0,.3,R.z);
-      c+=spec*e*.44;
+      c+=spec*e*.18;
       gl_FragColor=vec4(c*pow(occ,.76),1.);
     }`);
   gl.linkProgram(program);
@@ -91,7 +95,7 @@ export async function showTooth(canvas) {
     const small=w<860, rtl=document.documentElement.dir==='rtl';
     const size=Math.min(h*(small ? .73:.7),w*(small ? .94:.54))*(1+.19*Math.sin(t*5.2)+.052*x);
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-    gl.uniform3f(angles,-.49+x*1.35+t*3.6,.69+y*.71+.38*t,-.33+.12*x+.26*t);
+    gl.uniform3f(angles,.28+x*1.35+t*3.6,.23+y*.71+.38*t,-.097+.12*x+.26*t);
     gl.uniform4f(box,small?0:rtl?-.43:.43,(small?-.05:-.04)+(small?0:.26*t),size/(10*w),size/(10*h));
     gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);
     canvas.style.backgroundImage='none';
