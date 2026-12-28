@@ -40,7 +40,7 @@ const usedCats = categories.filter((c) => catCount(c.id) > 0);
     <p class="muted">{start.lead}</p>
     <ul>
       {start.items.map((it) => (
-        <li><a class="start" href={`?${it.cat ? 'topic=' + it.cat : 'q=' + encodeURIComponent(it.q!)}#library`} data-start data-start-cat={it.cat} data-start-q={it.q}>{it.label}<span aria-hidden="true">→</span></a></li>
+        <li><a class="start" rel="nofollow" href={`?${it.cat ? 'topic=' + it.cat : 'q=' + encodeURIComponent(it.q!)}#library`} data-start data-start-cat={it.cat} data-start-q={it.q}>{it.label}<span aria-hidden="true">→</span></a></li>
       ))}
     </ul>
   </nav>

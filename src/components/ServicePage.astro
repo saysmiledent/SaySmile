@@ -7,7 +7,9 @@ import { getPages } from '../content';
 import { getDictionary, localeUrl, sectionUrl, type Locale } from '../i18n';
 import { contactLinks } from '../config/site';
 import { breadcrumb, faqPage } from '../lib/seo';
-import { serviceCopy, serviceFaqIndices, servicePath, serviceSlugs, serviceUrl, type ServiceSlug } from '../lib/service-pages';
+import { articles } from '../content/articles';
+import { libraryArticles } from '../content/library-articles';
+import { relatedContentCopy, relatedService, serviceCopy, serviceFaqIndices, servicePath, serviceSlugs, serviceUrl, type ServiceSlug } from '../lib/service-pages';
 
 interface Props { lang: Locale; service: ServiceSlug }
 const { lang, service } = Astro.props;
@@ -27,6 +29,7 @@ const schema = [
   ], Astro.site!),
   faqPage(questions),
 ];
+const learning = [...articles, ...libraryArticles].filter(a => relatedService(a.slug, a.lib?.cat) === service).slice(0, 4);
 const description = `${item.text} ${item.price}. ${p.contact.address}.`;
 ---
 <Base lang={lang} current="services" path={servicePath(service)} title={title} description={description} schema={schema}>
@@ -59,6 +62,13 @@ const description = `${item.text} ${item.price}. ${p.contact.address}.`;
     <div class="container service-faq">
       <h2>{p.faq.title}</h2>
       {questions.map((f) => <div><h3>{f.q}</h3><p>{f.a}</p></div>)}
+      <h2>{relatedContentCopy[lang].learn}</h2>
+      <ul>
+        {learning.map(a => <li><a class="service-link" href={localeUrl(lang, `articles/${a.slug}/`)}>{a.text[lang].title}</a></li>)}
+        {lang === 'fa' && service === 'caries-treatment' && <li><a class="service-link" href={localeUrl(lang, 'tutorials/caries/')}>{relatedContentCopy[lang].video}</a></li>}
+        {lang === 'fa' && service === 'professional-hygiene' && <li><a class="service-link" href={localeUrl(lang, 'tutorials/floss/')}>{relatedContentCopy[lang].video}</a></li>}
+        {lang === 'ru' && service === 'professional-hygiene' && <li><a class="service-link" href={sectionUrl(lang, 'tutorials')}>{relatedContentCopy[lang].video}</a></li>}
+      </ul>
       <h2>{copy.related}</h2>
       <ul>
         {serviceSlugs.filter((slug) => slug !== service).map((slug) => <li><a class="service-link" href={serviceUrl(lang, slug)}>{p.services.items[serviceSlugs.indexOf(slug)].title}</a></li>)}

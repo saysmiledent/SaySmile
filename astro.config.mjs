@@ -9,7 +9,7 @@ export default defineConfig({
   integrations: [
     sitemap({
       filter: (page) => !/\/SaySmile\/en\/tutorials\/$/.test(page),
-      i18n: { defaultLocale: 'ru', locales: { ru: 'ru-RU', fa: 'fa-IR', en: 'en-US' } },
+      i18n: { defaultLocale: 'ru', locales: { ru: 'ru', fa: 'fa', en: 'en' } },
     }),
   ],
   i18n: {

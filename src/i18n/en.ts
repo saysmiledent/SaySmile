@@ -3,7 +3,7 @@ export default {
   htmlLang: 'en',
   label: 'English',
   meta: {
-    title: 'Saywan Haghdoost, dental therapist & prosthodontist',
+    title: 'Dentist in Saint Petersburg | Saywan Haghdoost',
     description: 'Saywan Haghdoost, dental therapist and prosthodontist at GAM Clinic, St. Petersburg. Professional hygiene, caries treatment and tooth restoration. Book via Telegram or WhatsApp.',
   },
   nav: {

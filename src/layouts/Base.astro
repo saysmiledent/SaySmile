@@ -35,7 +35,10 @@ const canonical = new URL(localeUrl(lang, path), origin).href;
 // add the brand to the browser title only when the whole title stays short enough for search results
 const brand = ' | SaySmile';
 const pageTitle = title ? (title.length + brand.length <= 62 ? `${title}${brand}` : title) : t.meta.title;
-const pageDescription = description ?? t.meta.description;
+const fullDescription = (description ?? t.meta.description).trim().replace(/\s+/g, ' ');
+const pageDescription = fullDescription.length > 165
+  ? fullDescription.slice(0, 162).replace(/\s+\S*$/, '').replace(/[,:;–-]+$/, '') + '…'
+  : fullDescription;
 const ogImage = new URL(`${import.meta.env.BASE_URL}${image ?? 'og-image.jpg'}`, origin).href;
 const ogVideo = video ? new URL(`${import.meta.env.BASE_URL}${video.path}`, origin).href : undefined;
 const ogLocale = { ru: 'ru_RU', fa: 'fa_IR', en: 'en_US' } as const;
@@ -73,7 +76,7 @@ const graph = JSON.stringify({ '@context': 'https://schema.org', '@graph': [...e
     {ogVideo && <meta property="og:video:width" content={String(video!.width)} />}
     {ogVideo && <meta property="og:video:height" content={String(video!.height)} />}
     <meta property="og:locale" content={ogLocale[lang]} />
-    {locales.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={ogLocale[l]} />)}
+    {altLocales.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={ogLocale[l]} />)}
     {published && <meta property="article:published_time" content={published} />}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={pageTitle} />
@@ -122,7 +125,22 @@ const graph = JSON.stringify({ '@context': 'https://schema.org', '@graph': [...e
     </script>
     <script is:inline>
       (function () {
-        if (!/^(.*\.)?github\.io$|saysmile/i.test(location.hostname)) return;
+        if (location.hostname !== 'saysmiledent.github.io' || !location.pathname.startsWith('/SaySmile/')) return;
+        // A dentist can exclude their own QA visits on each browser using ?analytics=off.
+        // ?analytics=on reverses the preference. Never send these control parameters.
+        var params = new URLSearchParams(location.search);
+        var mode = params.get('analytics');
+        var disabled = mode === 'off';
+        try {
+          if (mode === 'off') localStorage.setItem('saysmile-analytics-off', '1');
+          if (mode === 'on') localStorage.removeItem('saysmile-analytics-off');
+          disabled = disabled || localStorage.getItem('saysmile-analytics-off') === '1';
+        } catch (e) {}
+        if (mode === 'off' || mode === 'on') {
+          params.delete('analytics');
+          history.replaceState(null, '', location.pathname + (params.size ? '?' + params.toString() : '') + location.hash);
+        }
+        if (disabled) return;
         (function (m, e, t, r, i, k, a) {
           m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments); };
           m[i].l = 1 * new Date();
@@ -130,20 +148,31 @@ const graph = JSON.stringify({ '@context': 'https://schema.org', '@graph': [...e
           k = e.createElement(t); a = e.getElementsByTagName(t)[0]; k.async = 1; k.src = r; a.parentNode.insertBefore(k, a);
         })(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js', 'ym');
         ym(113992874, 'init', { clickmap: true, trackLinks: true, accurateTrackBounce: true });
+        function goal(g) { ym(113992874, 'reachGoal', g); }
+        function contact(g) { goal(g); goal('contact_intent'); }
         document.addEventListener('click', function (ev) {
           var a = ev.target.closest && ev.target.closest('a[href]');
           if (!a) return;
-          var h = a.getAttribute('href') || '', g = '';
-          if (h.indexOf('t.me/') > -1) g = 'click_telegram';
-          else if (h.indexOf('wa.me/') > -1) g = 'click_whatsapp';
-          else if (h.indexOf('mailto:') === 0) g = 'click_email';
-          else if (h.indexOf('tel:') === 0) g = 'click_phone';
-          else if (h.indexOf('instagram.com') > -1) g = 'click_instagram';
-          else if (h.indexOf('https://prodoctorov.ru/') === 0) g = 'click_prodoctorov';
-          if (g) ym(113992874, 'reachGoal', g);
+          var h = a.getAttribute('href') || '';
+          if (/^https:\/\/t\.me\//i.test(h)) contact('click_telegram');
+          else if (/^https:\/\/wa\.me\//i.test(h)) contact('click_whatsapp');
+          else if (h.indexOf('mailto:') === 0) contact('click_email');
+          else if (h.indexOf('tel:') === 0) contact('click_phone');
+          else if (h.indexOf('instagram.com') > -1) goal('click_instagram');
+          else if (h.indexOf('https://prodoctorov.ru/') === 0) goal('click_prodoctorov');
+          else if (a.hasAttribute('data-related-service')) goal('article_to_service');
         });
+        document.addEventListener('saysmile:contact', function (ev) {
+          if (ev.detail === 'telegram' || ev.detail === 'whatsapp') contact('click_' + ev.detail);
+        });
+        document.addEventListener('play', function (ev) {
+          if (ev.target.tagName === 'VIDEO' && ev.target.controls && !ev.target.dataset.analyticsPlayed) {
+            ev.target.dataset.analyticsPlayed = '1';
+            goal('tutorial_video_play');
+          }
+        }, true);
       })();
     </script>
-    <noscript><div><img src="https://mc.yandex.ru/watch/113992874" style="position:absolute;left:-9999px" alt="" /></div></noscript>
+
   </body>
 </html>

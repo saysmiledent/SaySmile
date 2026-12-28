@@ -190,7 +190,7 @@ const en: PagesContent = {
       "description": "About Saywan Haghdoost: education, treatment approach and general practice dentistry accreditation. Appointments at GAM Clinic, Ligovsky Ave. 232, St. Petersburg."
     },
     "services": {
-      "title": "Services and prices: hygiene, caries, whitening",
+      "title": "Dentist in Saint Petersburg: services and prices",
       "description": "Professional hygiene from 4,500 RUB, cavity treatment from 7,000 RUB, whitening 20,000 RUB. Answers to common questions. GAM Clinic, St. Petersburg."
     },
     "gallery": {

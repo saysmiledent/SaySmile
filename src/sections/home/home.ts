@@ -178,6 +178,7 @@ function form() {
     const url = via === 'whatsapp'
       ? `https://wa.me/${f.dataset.wa}?text=${encodeURIComponent(msg)}`
       : `${f.dataset.tg}?text=${encodeURIComponent(msg)}`;
+    document.dispatchEvent(new CustomEvent('saysmile:contact', { detail: via === 'whatsapp' ? 'whatsapp' : 'telegram' }));
     window.open(url, '_blank', 'noopener');
   });
 }

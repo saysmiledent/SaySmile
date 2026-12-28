@@ -7,6 +7,7 @@ import EvidenceMark from './EvidenceMark.astro';
 import { getPages } from '../content';
 import { getDictionary, localeUrl, sectionUrl } from '../i18n';
 import { contactLinks } from '../config/site';
+import { relatedContentCopy, relatedService, serviceCopy, serviceSlugs, serviceUrl } from '../lib/service-pages';
 import { breadcrumb, topicSchema } from '../lib/seo';
 import { topicLibrary, topics, type Topic } from '../content/topics';
 import { categories } from '../content/library-ui';
@@ -21,6 +22,7 @@ const origin = Astro.site!;
 const fa = (n: number) => n.toLocaleString('fa-IR', { useGrouping: false });
 const book = contactLinks()[0];
 const related = topicLibrary(t);
+const service = relatedService(t.id, t.cat);
 const cat = categories.find((c) => c.id === t.cat)!.label[lang];
 const others = topics.filter((x) => x.id !== t.id);
 const path = `tutorials/${t.id}/`;
@@ -111,6 +113,7 @@ const schema = [
   <Viewer lang={lang} model={t.id} />
   <section class="sheet" aria-labelledby="faq-h">
     <div class="container narrow">
+      {service && <p><a class="btn" data-related-service href={serviceUrl(lang, service)}>{serviceCopy[lang].titles[serviceSlugs.indexOf(service)]}</a></p>}
       <h2 class="sec-title" id="faq-h">پرسش‌های رایج</h2>
       <div class="faq">
         {t.faq.map((f) => (

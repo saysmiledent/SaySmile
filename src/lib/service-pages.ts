@@ -43,3 +43,16 @@ export const serviceCopy = {
     ],
   },
 } as const;
+
+// Only link topics with a direct connection to an existing treatment page.
+export function relatedService(slug: string, category?: string): ServiceSlug | undefined {
+  if (slug === 'professional-hygiene' || category === 'hygiene' || category === 'gums') return 'professional-hygiene';
+  if (slug === 'caries-treatment' || slug === 'rubber-dam' || category === 'caries' || category === 'restorations') return 'caries-treatment';
+  if (slug === 'teeth-whitening' || category === 'whitening') return 'teeth-whitening';
+}
+
+export const relatedContentCopy = {
+  ru: { service: 'Услуга по теме статьи', learn: 'Что почитать перед приёмом', local: 'Приём в GAM Clinic, Санкт-Петербург', video: 'Обучающее видео' },
+  fa: { service: 'خدمات مرتبط با این مطلب', learn: 'مطالب مفید پیش از مراجعه', local: 'پذیرش در کلینیک GAM، سن‌پترزبورگ', video: 'ویدیوی آموزشی' },
+  en: { service: 'Related dental service', learn: 'Read before your appointment', local: 'Appointments at GAM Clinic, Saint Petersburg', video: 'Educational video' },
+} as const;

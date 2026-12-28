@@ -7,6 +7,7 @@ import { getPages } from '../content';
 import { getDictionary, localeUrl, sectionUrl, type Locale } from '../i18n';
 import { contactLinks } from '../config/site';
 import { breadcrumb } from '../lib/seo';
+import { relatedService, relatedContentCopy, serviceSlugs, serviceCopy, serviceUrl } from '../lib/service-pages';
 import { articles, type Article } from '../content/articles';
 import { libraryArticles, firstAuthor } from '../content/library-articles';
 import { libraryArticleUi, categories, evidenceNote } from '../content/library-ui';
@@ -23,6 +24,9 @@ const origin = Astro.site!;
 const url = new URL(localeUrl(lang, path), origin).href;
 const book = contactLinks()[0];
 const lib = article.lib;
+const related = relatedService(article.slug, lib?.cat);
+const relatedCopy = relatedContentCopy[lang];
+const serviceIndex = related ? serviceSlugs.indexOf(related) : -1;
 const model = forArticle(article.slug);
 const lu = libraryArticleUi[lang];
 const catLabel = (id: string) => categories.find((c) => c.id === id)!.label[lang];
@@ -144,6 +148,13 @@ const schema = [
         </aside>
       )}
 
+      {related && (
+        <aside class="vtopic" aria-labelledby="related-service">
+          <h2 id="related-service">{relatedCopy.service}</h2>
+          <p>{relatedCopy.local}</p>
+          <a data-related-service href={serviceUrl(lang, related)}><strong>{serviceCopy[lang].titles[serviceIndex]}</strong></a>
+        </aside>
+      )}
       <p class="disc">{p.disclaimer}</p>
       {book && <p><a class="btn" href={book.href} target="_blank" rel="noopener">{t.hero.cta}</a></p>}
     </div>
