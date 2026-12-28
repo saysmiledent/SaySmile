@@ -2,7 +2,8 @@
 import { getPages } from '../../content';
 import { getDictionary, type Locale } from '../../i18n';
 import { contactLinks } from '../../config/site';
-import Portrait from './Portrait.astro';
+// Keep the interactive portrait component available for a future avatar release.
+const portrait = Object.values(import.meta.glob('./assets/doctor-yaw-4.webp', { eager: true, query: '?url', import: 'default' }))[0] as string;
 const { lang } = Astro.props as { lang: Locale };
 const t = getDictionary(lang);
 const p = getPages(lang).about;
@@ -14,7 +15,7 @@ const nf = (v: number) => v.toLocaleString(lang === 'fa' ? 'fa-IR' : 'en-US');
   <div class="container wrap">
     <aside class="who" data-reveal="clip">
       <div class="arch">
-        <Portrait alt={t.hero.alt} />
+        <img class="arch__photo" src={portrait} alt={t.hero.alt} width="600" height="720" decoding="async" />
       </div>
       <span class="who__chip" data-mdepth="1.2">{t.hero.doctor}</span>
       <span class="who__chip who__chip--b" data-mdepth="2">{t.hero.subtitle}</span>
@@ -57,6 +58,7 @@ const nf = (v: number) => v.toLocaleString(lang === 'fa' ? 'fa-IR' : 'en-US');
     background: radial-gradient(90% 60% at 50% 18%, rgb(242 247 240 / 0.55), transparent 70%), linear-gradient(180deg, #d9e5d4, var(--accent));
     border: 1.5px solid var(--line); box-shadow: var(--shadow);
   }
+  .arch__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
   :global(:root[data-theme='dark']) .arch { background: radial-gradient(90% 60% at 50% 18%, rgb(178 201 171 / 0.22), transparent 70%), linear-gradient(180deg, #2a322c, #1e2420); }
   .who__chip { position: absolute; inset-block-start: 12%; inset-inline-start: 0.6rem; padding: 0.5rem 1rem; border-radius: 999px; background: var(--primary); color: var(--on-primary); font-weight: 700; font-size: 0.92rem; box-shadow: var(--shadow); }
   .who__chip--b { inset-block-start: auto; inset-block-end: 14%; inset-inline-start: auto; inset-inline-end: 0.6rem; background: var(--accent); color: #27272a; }

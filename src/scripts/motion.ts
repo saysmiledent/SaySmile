@@ -10,8 +10,7 @@
 //   data-marquee="1"          endless ticker; reacts to scroll speed
 //   data-stack                children pin and stack like cards while scrolling
 //   data-draw                 line that draws itself with scroll; data-activate lights items as it passes
-//   data-cursor="label"       big cursor bubble with a label over this element
-// Reduced motion: nothing moves, everything is visible. Touch: no cursor/tilt, lighter distances.
+// Reduced motion: nothing moves, everything is visible. Touch: no tilt, lighter distances.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
@@ -53,7 +52,7 @@ export function initMotion() {
   timeline();
   counters();
   marquees();
-  if (fine) { cursor(); tilt(); magnetic(); mouseDepth(); }
+  if (fine) { tilt(); magnetic(); mouseDepth(); }
 }
 
 const fmt = (n: number) => n.toLocaleString(lang === 'fa' ? 'fa-IR' : lang === 'ru' ? 'ru-RU' : 'en-US');
@@ -222,7 +221,7 @@ function parallax() {
   });
 }
 
-/* ------------------------------------------------------------------ pointer: depth, tilt, magnet, cursor */
+/* ------------------------------------------------------------------ pointer: depth, tilt, magnet */
 function mouseDepth() {
   const items = $$('[data-mdepth]').map((el) => ({
     d: Number(el.dataset.mdepth || 1),
@@ -274,31 +273,6 @@ function magnetic() {
       if (Math.hypot(dx, dy) < reach) { x(dx * k); y(dy * k); } else { x(0); y(0); }
     }, { passive: true });
   });
-}
-
-function cursor() {
-  const c = document.createElement('div');
-  c.className = 'cursor';
-  c.setAttribute('aria-hidden', 'true');
-  const label = document.createElement('span');
-  label.className = 'cursor__label';
-  c.append(label);
-  document.body.append(c);
-  const x = gsap.quickTo(c, 'x', { duration: 0.35, ease: 'power3.out' });
-  const y = gsap.quickTo(c, 'y', { duration: 0.35, ease: 'power3.out' });
-  addEventListener('pointermove', (e) => {
-    x(e.clientX); y(e.clientY);
-    c.classList.add('is-on');
-    const t = (e.target as HTMLElement).closest<HTMLElement>('[data-cursor], a, button, summary, input[type="range"], [data-doc]');
-    const on = !!t;
-    const text = t?.dataset.cursor ?? '';
-    c.classList.toggle('is-link', on);
-    c.classList.toggle('is-label', on && !!text && !t!.closest('.header'));
-    label.textContent = c.classList.contains('is-label') ? text : '';
-  }, { passive: true });
-  document.addEventListener('pointerleave', () => c.classList.remove('is-on'));
-  addEventListener('pointerdown', () => c.classList.add('is-down'));
-  addEventListener('pointerup', () => c.classList.remove('is-down'));
 }
 
 /* ------------------------------------------------------------------ counters */
