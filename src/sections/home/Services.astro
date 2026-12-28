@@ -13,6 +13,14 @@ const p = getPages(lang).services;
 const base = import.meta.env.BASE_URL;
 const href = sectionUrl(lang, 'services');
 // one real photo per service where a matching case exists; the others are plain colour cards
+const serviceIcons: Record<string, string> = {
+  "hygiene": "M5 38L28 15Q30 13 32 15T32 19L9 42ZM15 27L8 20L20 8L27 15M12 16L16 20M16 12L20 16M38 5Q38 11 32 11Q38 11 38 17Q38 11 44 11Q38 11 38 5Z",
+  "caries": "M19 9C10 4 4 12 7 21C9 26 9 40 14 40C18 40 16 28 21 28S24 40 28 40C33 40 33 26 35 21C38 12 32 4 23 9Q20 11 16 9M13 16Q17 12 20 15T27 16Q26 23 22 21T16 22Z",
+  "whitening": "M22 10C10 3 4 12 7 21C9 26 9 40 14 40C18 40 16 28 21 28S24 40 28 40Q32 40 34 25M34 3Q35 13 44 14Q35 15 34 25Q33 15 24 14Q33 13 34 3ZM12 19Q11 15 15 14",
+  "endo": "M19 9C10 4 4 12 7 21C9 26 9 40 14 40C18 40 16 28 21 28S24 40 28 40C33 40 33 26 35 21C38 12 32 4 23 9Q20 11 16 9M13 33Q14 21 13 17Q21 23 29 17Q27 22 29 33M15 20Q21 24 27 20",
+  "crown": "M6 22Q4 4 18 8Q23 11 28 8Q42 4 40 22Q23 18 6 22ZM11 27Q23 24 35 27Q33 41 29 41C25 41 27 31 23 31S21 41 17 41Q13 41 11 27ZM12 16Q12 13 16 13",
+  "veneer": "M8 14Q9 7 22 7T36 14L34 31Q33 35 29 35H15Q10 35 10 31ZM14 17Q14 13 20 13M40 17L38 34Q37 40 31 40H16"
+};
 const photos = [null, 'caries-dam-2', null, null, 'restore-steps-4', null];
 const cards = [
   ...p.items.map((s) => ({ title: s.title, text: s.text, price: s.price, soon: false })),
@@ -33,7 +41,12 @@ const cards = [
         {cards.map((s,i) => (
           <li class={`h-card h-card--${s.tone}`}>
             {s.photo && <img class="h-card__img" src={s.photo} alt="" loading="lazy" decoding="async" />}
-            <div class="model-top"><span class="h-card__n">{s.n}</span><a href="#dental-3d" data-dental-link={models[i]}>{interfaceText[lang][14]}</a></div>
+            <div class="model-top"><span class="service-mark">
+              <svg width="36" height="36" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d={serviceIcons[models[i]]} />
+              </svg>
+              <span class="h-card__n">{s.n}</span>
+            </span><a href="#dental-3d" data-dental-link={models[i]}>{interfaceText[lang][14]}</a></div>
             <h3 class="h-card__title">{s.title}</h3>
             <p class="h-card__text">{s.text}</p>
             <div class="h-card__foot">
@@ -47,6 +60,7 @@ const cards = [
   </div>
 </section>
 <style>
+ .service-mark{display:inline-flex;align-items:center;gap:.45rem}
  .model-top{display:flex;align-items:center;justify-content:space-between}
  .model-top a{font-size:.875rem;line-height:1.55;font-weight:600;display:inline-flex;align-items:center;gap:.45rem;color:inherit;text-decoration:underline;text-underline-offset:4px;padding-block:.42rem}
 </style>
