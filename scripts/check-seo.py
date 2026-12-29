@@ -4,6 +4,9 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlparse, urljoin, unquote
 import xml.etree.ElementTree as ET
+import json
+import re
+from datetime import datetime
 
 class Page(HTMLParser):
     def __init__(self, path):
@@ -17,6 +20,8 @@ class Page(HTMLParser):
         self.headings, self.links, self.media = [], [], []
         self.ids, self.missing_alt = set(), []
         self.schema = 0
+        self.json_ld = []
+        self.schema_text = None
         self.feed(path.read_text(encoding='utf-8'))
     def handle_starttag(self, tag, attrs):
         d = dict(attrs)
@@ -28,15 +33,21 @@ class Page(HTMLParser):
         if tag in ('img', 'source', 'video', 'script') and d.get('src'): self.media.append(d['src'])
         if tag == 'video' and d.get('poster'): self.media.append(d['poster'])
         if tag == 'link' and d.get('rel') == 'stylesheet': self.media.append(d['href'])
-        if tag == 'script' and d.get('type') == 'application/ld+json': self.schema += 1
+        if tag == 'script' and d.get('type') == 'application/ld+json':
+            self.schema += 1
+            self.schema_text = []
         if tag == 'meta' and 'name' in d: self.meta[d['name']] = d.get('content', '')
         if tag == 'link' and d.get('rel') == 'canonical': self.canonical = d['href']
         if tag == 'link' and 'hreflang' in d: self.alternates.append((d['hreflang'], d['href']))
         if tag == 'a' and 'data-related-service' in d: self.related = True
     def handle_endtag(self, tag):
         if tag == 'title': self.in_title = False
+        if tag == 'script' and self.schema_text is not None:
+            self.json_ld.append(json.loads(''.join(self.schema_text)))
+            self.schema_text = None
     def handle_data(self, data):
         if self.in_title: self.title += data
+        if self.schema_text is not None: self.schema_text.append(data)
 
 root = Path('dist')
 ns = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9', 'x': 'http://www.w3.org/1999/xhtml'}
@@ -88,3 +99,28 @@ assert not (urls - set(inbound)), ('orphan pages', urls - set(inbound))
 assert (root / '404.html').is_file(), 'Missing custom 404'
 assert 'Sitemap: https://saysmiledent.github.io/SaySmile/sitemap-index.xml' in (root / 'robots.txt').read_text()
 print('All indexable pages: heading hierarchy, alt attributes, structured data, internal links/assets, fragments, and inbound links validated.')
+
+# Validate every nested VideoObject, not just top-level JSON-LD graphs.
+def video_objects(value):
+    if isinstance(value, dict):
+        types = value.get('@type', [])
+        if types == 'VideoObject' or isinstance(types, list) and 'VideoObject' in types:
+            yield value
+        for child in value.values():
+            yield from video_objects(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from video_objects(child)
+
+video_count = 0
+for url, page in pages.items():
+    for graph in page.json_ld:
+        for video in video_objects(graph):
+            upload = video.get('uploadDate')
+            assert isinstance(upload, str) and re.fullmatch(
+                r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})', upload
+            ), (url, 'invalid or missing timezone in video uploadDate', upload)
+            timestamp = datetime.fromisoformat(upload.replace('Z', '+00:00'))
+            assert timestamp.utcoffset() is not None, (url, 'video timezone missing')
+            video_count += 1
+print(f'{video_count} VideoObject publication timestamps validated (ISO 8601 with timezone).')

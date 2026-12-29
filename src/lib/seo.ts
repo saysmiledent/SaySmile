@@ -168,7 +168,9 @@ export function topicSchema(t: Topic, origin: URL): Json[] {
     name: t.title,
     description: `${t.reel.summary} ${t.reel.stages.map((x) => `${x.when}: ${x.what}`).join('؛ ')}.`,
     thumbnailUrl: [thumb],
-    uploadDate: t.iso,
+    // Publication records currently store a calendar date, not the exact upload time.
+    // Normalize date-only records to the start of the day in the clinic's local time zone.
+    uploadDate: /^\d{4}-\d{2}-\d{2}$/.test(t.iso) ? `${t.iso}T00:00:00+03:00` : t.iso,
     duration: iso(t.reel.seconds),
     contentUrl: vid(`videos/${t.id}.mp4`, origin),
     isFamilyFriendly: true,
