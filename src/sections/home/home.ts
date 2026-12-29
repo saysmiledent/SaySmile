@@ -1,12 +1,11 @@
-// Home page behaviour (no library). Sections: Preloader, Hero, Why, Services, Feature, Doctor, Ask.
-// - Loader: real progress (tooth model + fonts), once per session, then one page-load entrance.
+// Home page behaviour (no library). Sections: Hero, Why, Services, Feature, Doctor, Ask.
+// - The hero is visible immediately; decorative graphics initialize independently.
 // - Two particle molars (hero, ask, see scenes.ts): drift and shed ink by themselves; the pointer parts them.
 // - Scroll: headings rise word by word, the services rail travels sideways, the big photo opens,
 //   the about paragraph darkens word by word, figures count up.
 // - Statement: on desktop the pointer leaves a short trail of result photos.
 // - Reduced motion: no loader, no entrances, nothing moves by itself; the pointer still parts the molars
 //   and scrolling still drives the rail (it is the visitor's own movement).
-import { loadMolar } from './molar';
 import { initMolars } from './scenes';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -16,33 +15,6 @@ const root = document.documentElement;
 const rtl = root.dir === 'rtl';
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const $$ = <T extends HTMLElement = HTMLElement>(s: string) => [...document.querySelectorAll<T>(s)];
-
-// ---------- loader: real progress, then the page-load entrance ----------
-function loader(ready: Promise<unknown>) {
-  const el = document.querySelector<HTMLElement>('[data-loader]');
-  const fill = el?.querySelector<SVGElement>('[data-loader-fill]');
-  const pct = el?.querySelector<HTMLElement>('[data-loader-pct]');
-  const open = () => {
-    root.classList.add('is-loaded');
-    setTimeout(() => root.classList.add('is-ready'), root.classList.contains('no-loader') ? 0 : 450);
-    try { sessionStorage.setItem('ss-loaded', '1'); } catch { /* private mode */ }
-  };
-  if (!el || root.classList.contains('no-loader')) { ready.finally(open); return; }
-  let target = 8, shown = 0, done = false;
-  const tick = () => {
-    if (!done) target = Math.min(85, target + 0.35);       // creeps while files arrive
-    shown += (target - shown) * 0.12;
-    const v = Math.round(shown);
-    if (pct) pct.textContent = `${v}%`;
-    fill?.style.setProperty('--p', String(v));
-    if (done && v >= 99) { if (pct) pct.textContent = '100%'; setTimeout(open, 160); return; }
-    requestAnimationFrame(tick);
-  };
-  requestAnimationFrame(tick);
-  const finish = () => { done = true; target = 100; };
-  ready.then(finish, finish);
-  setTimeout(finish, 3500); // never keep anyone waiting on a slow network
-}
 
 // ---------- headings rise word by word, blocks fade up ----------
 function reveals() {
@@ -184,12 +156,15 @@ function form() {
 }
 
 export function initHome() {
-  const first = $$<HTMLCanvasElement>('canvas[data-molar]')[0];
-  const model = first?.dataset.src ? loadMolar(first.dataset.src) : Promise.resolve();
-  const fonts = (document as Document & { fonts?: { ready: Promise<unknown> } }).fonts?.ready ?? Promise.resolve();
-  loader(Promise.all([model, fonts]));
-  initMolars();
-  reveals();
+  // Keep the first screen visible, independent of fonts, WebGL or network.
+  if (!reduced && 'IntersectionObserver' in window) {
+    reveals();
+    $$('[data-h-rise], [data-h-lines]').forEach((el) => {
+      if (el.getBoundingClientRect().top < innerHeight) el.classList.add('is-in');
+    });
+    root.classList.add('h-js');
+  }
+  void initMolars();
   counters();
   scrollScenes();
   trail();

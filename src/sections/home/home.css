@@ -25,29 +25,13 @@
 :root[data-theme='dark'] .h-btn--soft { background: rgb(178 201 171 / 0.16); color: var(--h-ink); }
 :root[data-theme='dark'] .h-btn--soft:hover { background: rgb(178 201 171 / 0.26); }
 
-/* scroll reveals (home.ts adds .is-in). .h-js is set before the content paints, so without JS nothing is hidden. */
+/* scroll reveals (home.ts adds .is-in). .h-js is added only after the observers are installed. */
 .h-js [data-h-rise] { opacity: 0; translate: 0 26px; transition: opacity 0.9s cubic-bezier(0.2, 0.8, 0.2, 1), translate 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); transition-delay: var(--rd, 0s); }
 .h-js [data-h-rise].is-in { opacity: 1; translate: 0 0; }
 [data-h-lines] .hw { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.08em; margin-bottom: -0.08em; }
 [data-h-lines] .hw > span { display: inline-block; }
 .h-js [data-h-lines] .hw > span { translate: 0 110%; transition: translate 1s cubic-bezier(0.2, 0.8, 0.2, 1); transition-delay: calc(var(--i) * 45ms); }
 .h-js [data-h-lines].is-in .hw > span { translate: 0 0; }
-
-/* ---------- loader ---------- */
-.loader {
-  position: fixed; inset: 0; z-index: 200; display: grid; place-content: center; justify-items: center; gap: 1rem;
-  background: var(--h-bg1); color: var(--h-green);
-  transition: clip-path 0.9s cubic-bezier(0.7, 0, 0.2, 1), visibility 0s 0.9s;
-  clip-path: circle(150% at 50% 50%);
-}
-:root[data-theme='dark'] .loader { color: var(--h-soft); }
-.no-loader .loader, .is-loaded .loader { clip-path: circle(0% at 50% 50%); visibility: hidden; }
-.no-loader .loader { transition: none; }
-.loader__ring { position: relative; width: 108px; height: 108px; }
-.loader__ring svg { position: absolute; inset: 0; width: 100%; height: 100%; rotate: -90deg; fill: none; stroke: var(--h-line); stroke-width: 2.5; }
-.loader__ring .loader__fill { stroke: currentColor; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--p, 0)); stroke-linecap: round; transition: stroke-dashoffset 0.2s linear; }
-.loader__ring .loader__mark { inset: 30%; width: 40%; height: 40%; rotate: 0deg; fill: currentColor; stroke: none; }
-.loader__pct { font-size: 0.95rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* ---------- hero ---------- */
 .h-hero {
@@ -71,10 +55,6 @@
 .h-hero__links { display: grid; grid-template-columns: repeat(3, auto); gap: 0.55rem 2.2rem; font-size: 0.86rem; }
 .h-hero__links a { color: var(--h-ink); text-decoration: none; padding-block: 0.2rem; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 0.3s ease; }
 .h-hero__links a:hover { background-size: 100% 1px; }
-/* page-load sequence: one orchestrated entrance after the loader */
-.h-js .h-in { opacity: 0; translate: 0 22px; transition: opacity 1s cubic-bezier(0.2, 0.8, 0.2, 1), translate 1s cubic-bezier(0.2, 0.8, 0.2, 1); transition-delay: calc(var(--d) * 90ms + 0.15s); }
-.h-js.is-ready .h-in { opacity: 1; translate: 0 0; }
-
 /* ---------- statement ---------- */
 .h-why {
   position: sticky; top: 0; z-index: 1; min-height: 100svh; display: grid; place-items: center; overflow: clip;
@@ -211,7 +191,7 @@
 
 /* reduced motion: everything visible, no entrances; the molar still answers the pointer (molar.ts) */
 @media (prefers-reduced-motion: reduce) {
-  .h-js .h-in, .h-js [data-h-rise], .h-js [data-h-lines] .hw > span { opacity: 1; translate: 0 0; transition: none; }
+  .h-js [data-h-rise], .h-js [data-h-lines] .hw > span { opacity: 1; translate: 0 0; transition: none; }
   .h-feat__text.is-reading .rw { opacity: 1; }
   .h-feat__photo { clip-path: inset(0 round var(--h-r)); }
   .h-feat__photo img { scale: 1; }

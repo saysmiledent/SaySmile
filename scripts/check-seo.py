@@ -2,7 +2,7 @@
 from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import urlparse, urljoin, unquote
 import xml.etree.ElementTree as ET
 
 class Page(HTMLParser):
@@ -14,10 +14,21 @@ class Page(HTMLParser):
         self.canonical = ''
         self.alternates = []
         self.related = False
+        self.headings, self.links, self.media = [], [], []
+        self.ids, self.missing_alt = set(), []
+        self.schema = 0
         self.feed(path.read_text(encoding='utf-8'))
     def handle_starttag(self, tag, attrs):
         d = dict(attrs)
         if tag == 'title': self.in_title = True
+        if tag in ('h1', 'h2', 'h3', 'h4', 'h5', 'h6'): self.headings.append(int(tag[1]))
+        if 'id' in d: self.ids.add(d['id'])
+        if tag == 'a' and d.get('href'): self.links.append(d['href'])
+        if tag == 'img' and 'alt' not in d: self.missing_alt.append(d.get('src'))
+        if tag in ('img', 'source', 'video', 'script') and d.get('src'): self.media.append(d['src'])
+        if tag == 'video' and d.get('poster'): self.media.append(d['poster'])
+        if tag == 'link' and d.get('rel') == 'stylesheet': self.media.append(d['href'])
+        if tag == 'script' and d.get('type') == 'application/ld+json': self.schema += 1
         if tag == 'meta' and 'name' in d: self.meta[d['name']] = d.get('content', '')
         if tag == 'link' and d.get('rel') == 'canonical': self.canonical = d['href']
         if tag == 'link' and 'hreflang' in d: self.alternates.append((d['hreflang'], d['href']))
@@ -55,3 +66,25 @@ for name, data in [('title',[p.title for p in pages.values()]), ('description',[
     assert not duplicates, (name, duplicates)
 articles = [p for u,p in pages.items() if '/articles/' in u and not u.endswith('/articles/')]
 print(f'{len(urls)} indexable URLs validated; {len(articles)} articles; {sum(p.related for p in articles)} with related treatment links.')
+
+inbound = Counter()
+for url, p in pages.items():
+    assert p.headings.count(1) == 1, (url, 'h1', p.headings)
+    assert not any(b > a + 1 for a, b in zip(p.headings, p.headings[1:])), (url, 'heading hierarchy')
+    assert not p.missing_alt, (url, 'missing alt', p.missing_alt)
+    assert p.schema, (url, 'missing structured data')
+    for href in p.links + p.media:
+        target = urlparse(urljoin(url, href))
+        if target.netloc != 'saysmiledent.github.io' or not target.path.startswith('/SaySmile/'):
+            continue
+        file = root / unquote(target.path.removeprefix('/SaySmile/'))
+        assert file.is_file() or (file / 'index.html').is_file(), (url, 'broken link/asset', href)
+        canonical = target._replace(query='', fragment='').geturl()
+        if href in p.links and canonical in pages:
+            if canonical != url: inbound[canonical] += 1
+            if target.fragment:
+                assert unquote(target.fragment) in pages[canonical].ids, (url, 'missing fragment', href)
+assert not (urls - set(inbound)), ('orphan pages', urls - set(inbound))
+assert (root / '404.html').is_file(), 'Missing custom 404'
+assert 'Sitemap: https://saysmiledent.github.io/SaySmile/sitemap-index.xml' in (root / 'robots.txt').read_text()
+print('All indexable pages: heading hierarchy, alt attributes, structured data, internal links/assets, fragments, and inbound links validated.')

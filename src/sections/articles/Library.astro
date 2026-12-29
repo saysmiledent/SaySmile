@@ -116,12 +116,12 @@ const usedCats = categories.filter((c) => catCount(c.id) > 0);
       const hayAuthors = names.join(' ');
       const hayTeam = [e.org, e.team, e.journal].join(' ');
       const hayKw = [e.kw.join(' '), catLabel(e.cat), catWords(e.cat), typeLabel(e.type), evidenceTypes.find((t) => t.id === e.type)!.hint[lang]].join(' ');
-      const hayAll = [hayTitle, hayAuthors, hayTeam, hayKw, e.ru.sum, e.fa.sum, e.en.sum, e.year, e.id, e.doi].join(' ');
+      const hayExtra = [e.ru.sum, e.fa.sum, e.en.sum, e.year, e.id, e.doi].join(' ');
       return (
         <li
           class="entry" id={`pmid-${e.id}`}
           data-entry data-cat={e.cat} data-type={e.type} data-oa={e.oa ? '1' : '0'} data-year={e.year} data-id={e.id}
-          data-h-all={hayAll} data-h-title={hayTitle} data-h-author={hayAuthors} data-h-team={hayTeam} data-h-keyword={hayKw}
+          data-h-extra={hayExtra} data-h-title={hayTitle} data-h-author={hayAuthors} data-h-team={hayTeam} data-h-keyword={hayKw}
         >
           <div class="entry__meta">
             <span class="tag">{catLabel(e.cat)}</span>
@@ -269,7 +269,14 @@ const usedCats = categories.filter((c) => catCount(c.id) > 0);
         .replace(/ё/g, 'е').replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[‌‍]/g, ' ')
         .replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
         .replace(/\s+/g, ' ').trim();
-    const hay = new Map(entries.map((e) => [e, Object.fromEntries(['all', 'title', 'author', 'team', 'keyword'].map((k) => [k, norm(e.dataset['h' + k.charAt(0).toUpperCase() + k.slice(1)] || '')]))]));
+    const hay = new Map(entries.map((e) => {
+      const fields = [e.dataset.hTitle, e.dataset.hAuthor, e.dataset.hTeam, e.dataset.hKeyword];
+      return [e, {
+        all: norm([...fields, e.dataset.hExtra].join(' ')),
+        title: norm(fields[0] || ''), author: norm(fields[1] || ''),
+        team: norm(fields[2] || ''), keyword: norm(fields[3] || ''),
+      }];
+    }));
 
     const terms = (raw: string): string[] => {
       if (exact.checked) { const t = norm(raw.replace(/"/g, '')); return t ? [t] : []; }

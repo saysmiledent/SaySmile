@@ -23,6 +23,8 @@ jobs:
       - uses: withastro/action@v3
         with:
           node-version: 24
+      - name: Validate generated SEO pages
+        run: python3 scripts/check-seo.py
 
   deploy:
     needs: build

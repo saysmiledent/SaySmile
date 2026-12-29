@@ -118,7 +118,7 @@ export function faqPage(items: { q: string; a: string }[]): Json {
   };
 }
 
-// The research library as an ItemList of the real papers it summarises (each points at the original DOI).
+// The hub links to local article pages; detailed citations stay on those pages.
 export function libraryList(lang: Locale, name: string, path: string, origin: URL): Json {
   return {
     '@type': 'CollectionPage',
@@ -132,19 +132,7 @@ export function libraryList(lang: Locale, name: string, path: string, origin: UR
         '@type': 'ListItem',
         position: i + 1,
         url: abs(localeUrl(lang, `articles/${e.slug}/`), origin),
-        item: {
-          '@type': 'ScholarlyArticle',
-          '@id': `${abs(path, origin)}#pmid-${e.id}`,
-          name: e.titleEn,
-          headline: e[lang].title,
-          description: e[lang].sum,
-          url: `https://doi.org/${e.doi}`,
-          sameAs: [`https://pubmed.ncbi.nlm.nih.gov/${e.id}/`],
-          datePublished: String(e.year),
-          isPartOf: { '@type': 'Periodical', name: e.journal },
-          author: e.authors.slice(0, 6).map((a) => ({ '@type': 'Person', name: a })),
-          ...(e.pmc ? { isAccessibleForFree: true } : {}),
-        },
+        name: e[lang].title,
       })),
     },
   };
