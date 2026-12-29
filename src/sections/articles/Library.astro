@@ -28,6 +28,13 @@ const usedCats = categories.filter((c) => catCount(c.id) > 0);
     <p class="muted">{ui.lead}</p>
   </header>
 
+  {lang === 'ru' && <nav class="lib__vid" aria-label="Вопросы из Reddit">
+    <strong>Разборы вопросов из Reddit</strong>
+    <a href={localeUrl(lang, 'questions/implant-koronka-reddit/')}>Когда ставят коронку на имплант?</a>
+    <a href={localeUrl(lang, 'questions/kompozitnye-viniry-reddit/')}>Нужно ли обтачивать зубы под композитные виниры?</a>
+    <a href={localeUrl(lang, 'questions/krov-posle-chistki-reddit/')}>Кровит десна после чистки — когда нужна помощь?</a>
+  </nav>}
+
   {fa && topics.length > 0 && (
     <p class="lib__vid">
       <a class="lib__vidall" href={sectionUrl(lang, 'tutorials')}>ویدیوهای آموزشی</a> دربارهٔ همین موضوع‌ها:

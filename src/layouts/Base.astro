@@ -28,7 +28,8 @@ interface Props {
 const { lang, path = '', current = '', title, description, ogType = 'website', schema = [], published, noindex = false, image, imageAlt, video } = Astro.props;
 // Tutorial topic pages exist in Farsi only; the tutorials hub exists in Farsi and Russian
 const onlyFa = path.startsWith('tutorials/') && path !== 'tutorials/';
-const altLocales = onlyFa ? locales.filter((l) => l === 'fa') : path === 'tutorials/' ? locales.filter((l) => l !== 'en') : locales;
+const ruQuestion = path.startsWith('questions/');
+const altLocales = ruQuestion ? locales.filter(l => l === 'ru') : onlyFa ? locales.filter((l) => l === 'fa') : path === 'tutorials/' ? locales.filter((l) => l !== 'en') : locales;
 const t = getDictionary(lang);
 const origin = Astro.site!;
 const canonical = new URL(localeUrl(lang, path), origin).href;
@@ -111,7 +112,7 @@ const graph = JSON.stringify({ '@context': 'https://schema.org', '@graph': [...e
   <body>
     <div class="pt" aria-hidden="true"><span>Say<b>Smile</b></span></div>
     <a class="sr-only" href="#main">{t.ui.skip}</a>
-    <Header lang={lang} path={path} current={current} />
+    <Header lang={lang} path={ruQuestion ? 'articles/' : path} current={current} />
     <main id="main">
       <slot />
     </main>
