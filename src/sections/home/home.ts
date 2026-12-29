@@ -1,18 +1,7 @@
-// Home page behaviour (no library). Sections: Hero, Why, Services, Feature, Doctor, Ask.
-// - The hero is visible immediately; decorative graphics initialize independently.
-// - Two particle molars (hero, ask, see scenes.ts): drift and shed ink by themselves; the pointer parts them.
-// - Scroll: headings rise word by word, the services rail travels sideways, the big photo opens,
-//   the about paragraph darkens word by word, figures count up.
-// - Statement: on desktop the pointer leaves a short trail of result photos.
-// - Reduced motion: no loader, no entrances, nothing moves by itself; the pointer still parts the molars
-//   and scrolling still drives the rail (it is the visitor's own movement).
 import { initMolars } from './scenes';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const mobile = matchMedia('(max-width: 768px)').matches;
-const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const root = document.documentElement;
-const rtl = root.dir === 'rtl';
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const $$ = <T extends HTMLElement = HTMLElement>(s: string) => [...document.querySelectorAll<T>(s)];
 
@@ -39,101 +28,6 @@ function reveals() {
     io.observe(el);
   });
   $$('[data-h-lines]').forEach((el) => io.observe(el));
-}
-
-// ---------- figures count up once ----------
-function counters() {
-  const lang = root.lang.startsWith('fa') ? 'fa-IR' : root.lang.startsWith('ru') ? 'ru-RU' : 'en-US';
-  const io = new IntersectionObserver((list) => list.forEach((e) => {
-    if (!e.isIntersecting) return;
-    io.unobserve(e.target);
-    const el = e.target as HTMLElement;
-    const to = Number(el.dataset.count);
-    const t0 = performance.now();
-    const run = (now: number) => {
-      const k = clamp((now - t0) / 1300);
-      el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))).toLocaleString(lang, { useGrouping: false });
-      if (k < 1) requestAnimationFrame(run);
-    };
-    requestAnimationFrame(run);
-  }), { threshold: 0.6 });
-  $$('[data-count]').forEach((el) => { if (el.dataset.count) io.observe(el); });
-}
-
-// ---------- scroll-driven pieces ----------
-function scrollScenes() {
-  const rail = document.querySelector<HTMLElement>('[data-h-rail]');
-  const pin = rail?.querySelector<HTMLElement>('[data-h-rail-pin]');
-  const track = rail?.querySelector<HTMLElement>('[data-h-rail-track]');
-  const grow = document.querySelector<HTMLElement>('[data-h-grow]');
-  const read = document.querySelector<HTMLElement>('[data-h-read]');
-  let distance = 0;
-  let words: HTMLElement[] = [];
-
-  if (read && !reduced) {
-    const text = (read.textContent || '').trim().split(/\s+/);
-    read.textContent = '';
-    words = text.map((w, i) => {
-      const s = document.createElement('span'); s.className = 'rw'; s.textContent = w;
-      read.append(s); if (i < text.length - 1) read.append(' ');
-      return s;
-    });
-    read.classList.add('is-reading');
-  }
-
-  const measure = () => {
-    if (!rail || !pin || !track) return;
-    if (mobile) { rail.style.height = ''; track.style.transform = ''; distance = 0; return; }
-    distance = Math.max(0, track.scrollWidth - innerWidth);
-    rail.style.height = `${pin.offsetHeight + distance}px`;
-  };
-
-  let raf = 0;
-  const update = () => {
-    raf = 0;
-    if (rail && track && distance > 0) {
-      const p = clamp(-rail.getBoundingClientRect().top / distance);
-      track.style.transform = `translate3d(${(rtl ? 1 : -1) * p * distance}px,0,0)`;
-    }
-    if (grow && !reduced) {
-      const r = grow.getBoundingClientRect();
-      grow.style.setProperty('--g', clamp((innerHeight - r.top) / (innerHeight * 0.85)).toFixed(3));
-    }
-    if (read && words.length) {
-      const r = read.getBoundingClientRect();
-      const p = clamp((innerHeight * 0.88 - r.top) / (r.height + innerHeight * 0.4));
-      const lit = p * (words.length + 3);
-      words.forEach((w, i) => w.style.setProperty('--o', (0.2 + 0.8 * clamp(lit - i)).toFixed(2)));
-    }
-  };
-  const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
-  measure(); update();
-  addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', () => { measure(); update(); });
-  // images and fonts change the track width after load
-  addEventListener('load', () => { measure(); update(); });
-}
-
-// ---------- statement: a short trail of result photos follows the pointer ----------
-function trail() {
-  const sec = document.querySelector<HTMLElement>('[data-h-why]');
-  if (!sec || !fine || reduced) return;
-  const pics: string[] = JSON.parse(sec.dataset.trail || '[]');
-  if (!pics.length) return;
-  pics.forEach((src) => { const i = new Image(); i.src = src; });   // warm the cache
-  let k = 0, lx = -999, ly = -999, live = 0;
-  sec.addEventListener('pointermove', (e) => {
-    const r = sec.getBoundingClientRect();
-    const x = e.clientX - r.left, y = e.clientY - r.top;
-    if (Math.hypot(x - lx, y - ly) < 120 || live > 5) return;
-    lx = x; ly = y; live++;
-    const img = document.createElement('img');
-    img.className = 'h-trail'; img.alt = ''; img.src = pics[k++ % pics.length];
-    img.style.left = `${x}px`; img.style.top = `${y}px`;
-    img.style.rotate = `${(Math.random() - 0.5) * 10}deg`;
-    img.addEventListener('animationend', () => { img.remove(); live--; });
-    sec.append(img);
-  }, { passive: true });
 }
 
 // ---------- ask form: opens the messenger with the message filled in ----------
@@ -165,8 +59,88 @@ export function initHome() {
     root.classList.add('h-js');
   }
   void initMolars();
-  counters();
-  scrollScenes();
-  trail();
+  initStory();
   form();
+}
+
+// A normal vertical document when motion is reduced or the viewport is too short.
+function initStory() {
+  const story = document.querySelector<HTMLElement>('.story');
+  if (!story) return;
+  const pin = story.querySelector<HTMLElement>('.story-pin')!;
+  const panels = $$('.scene').map(el => ({
+    el, art: el.querySelector<HTMLElement>('.scene-object')!,
+    copy: el.querySelector<HTMLElement>('.scene-copy')!,
+    script: el.querySelector<HTMLElement>('.scene-script')!,
+    chips: [...el.querySelectorAll<HTMLElement>('.scene-chip')]
+  }));
+  const dots = $$('[data-jump]');
+  const allow = matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 580px) and (min-width: 340px)');
+  const last = panels.length - 1;
+  let index = -1, raf = 0, pinned = false, range = 0;
+  const ease = (n: number) => n*n*(3-2*n);
+  const draw = () => {
+    raf = 0;
+    if (!pinned) return;
+    const distance = -story.getBoundingClientRect().top;
+    const progress = clamp(distance / range) * last;
+    const active = Math.round(progress);
+    if (active !== index) {
+      index = active;
+      story.dataset.index = String(index);
+      dots.forEach((dot,i) => i === index ? dot.setAttribute('aria-current','step') : dot.removeAttribute('aria-current'));
+      panels.forEach(({el},i) => { el.inert = i !== index; });
+    }
+    panels.forEach(({el,art,copy,script,chips},i) => {
+      // Hold the focal point briefly before the curved page edge lifts away.
+      const out = ease(clamp((progress-i-.13)/.74));
+      const enter = ease(clamp((i-progress-.08)/.84));
+      const amount = enter - out;
+      el.style.transform = 'translate3d(0,'+ (-101*out) +'%,0)';
+      el.style.borderRadius = out > 0 && out < 1 ? '0 0 52% 42% / 0 0 '+(Math.sin(out*Math.PI)*28)+'% '+(Math.sin(out*Math.PI)*21)+'%' : '';
+      art.style.transform = 'translate3d(0,'+(enter*32+out*14)+'%,0) rotate('+(amount*13)+'deg) scale('+(1-.16*enter)+')';
+      copy.style.transform = 'translate3d(0,'+(enter*45-out*16)+'%,0)';
+      script.style.transform = 'translate3d(0,'+(enter*65+out*32)+'%,0)';
+      chips.forEach((chip,k) => {
+        const t = ease(clamp((progress - i + .4 - k*.09)/.28));
+        chip.style.transform = 'translateX('+ ((1-t)*(k?55:-55)) +'%) scale('+(.7+.3*t)+')';
+        chip.style.opacity = String(t);
+        chip.inert = t < .3;
+      });
+    });
+  };
+  const measure = () => {
+    pinned = allow.matches;
+    story.classList.toggle('is-pinned', pinned);
+    if (pinned && panels.some(p=>p.copy.offsetHeight > pin.offsetHeight - (innerWidth <=760 || innerWidth/innerHeight<=.9 ? 305 : 155))) {
+      pinned = false;
+      story.classList.remove('is-pinned');
+    }
+    if (!pinned) {
+      index = -1;
+      panels.forEach(({el,art,copy,script,chips}) => {
+        [el,art,copy,script,...chips].forEach(part=>{part.removeAttribute('style');part.inert=false});
+      });
+      return;
+    }
+    range = Math.max(1,story.offsetHeight - pin.offsetHeight);
+    draw();
+  };
+  const jump = (n:number) => {
+    const top = story.getBoundingClientRect().top + scrollY;
+    const y = n > last ? top + story.offsetHeight - 64 : top + range * n / last;
+    const scroller = (window as Window & {__lenis?:import('lenis').default}).__lenis;
+    if (scroller) scroller.scrollTo(y,{duration:.86});
+    else window.scrollTo({top:y,behavior:'smooth'});
+  };
+  dots.forEach((dot,i)=>dot.addEventListener('click',()=>jump(i)));
+  $$('[data-step]').forEach(button=>button.addEventListener('click',()=>{
+    const step = button.dataset.step;
+    jump(step==='down'?index+1:(index+(step==='prev'?-1:1)+panels.length)%panels.length);
+  }));
+  addEventListener('scroll',()=>{if (pinned && !raf) raf=requestAnimationFrame(draw)}, {passive:true});
+  addEventListener('resize',measure);
+  allow.addEventListener('change',measure);
+  document.fonts.ready.then(measure);
+  measure();
 }

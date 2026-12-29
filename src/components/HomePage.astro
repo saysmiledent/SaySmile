@@ -1,32 +1,40 @@
 ---
+import Price from "../sections/home/Price.astro";
 import Viewer from '../dental/Viewer.astro';
 import Base from '../layouts/Base.astro';
-import Hero from '../sections/home/Hero.astro';
-import Why from '../sections/home/Why.astro';
-import Services from '../sections/home/Services.astro';
-import Feature from '../sections/home/Feature.astro';
+import Story from '../sections/home/Story.astro';
 import Doctor from '../sections/home/Doctor.astro';
 import Ask from '../sections/home/Ask.astro';
 import '../sections/home/home.css';
-import type { Locale } from '../i18n';
-
-// Home page, built on the Dantora reference (see DESIGN.md): particle molar hero, statement, services
-// rail, opening photo with the doctor in figures, the doctor, and a message form. Each part lives in
-// src/sections/home/.
+import '../sections/home/story.css';
+import { getPages } from '../content';
+import { getDictionary, sectionUrl, type Locale } from '../i18n';
+import { serviceSlugs, serviceUrl } from '../lib/service-pages';
+import { homeCopy } from '../sections/home/copy';
 interface Props { lang: Locale }
 const { lang } = Astro.props;
+const c = homeCopy[lang];
+const services = getPages(lang).services;
 ---
-
 <Base lang={lang}>
-  <Hero lang={lang} />
-  <Why lang={lang} />
-  <Services lang={lang} />
+  <Story lang={lang} />
+  <section class="price-index" id="treatments">
+    <div class="h-wrap">
+      <h2 data-h-rise>{c.hero.more}</h2>
+      {services.items.map((service,i) => <a data-h-rise href={serviceUrl(lang,serviceSlugs[i])}>
+        <span>{service.title}</span><b><Price value={service.price} /></b><span aria-hidden="true">↗︎</span>
+      </a>)}
+      <div class="price-links">
+        <a href={sectionUrl(lang,'services')}>{c.about.prices} →</a>
+        <a href={sectionUrl(lang,'gallery')}>{c.why.b} →</a>
+        <a href={sectionUrl(lang,'articles')}>{getDictionary(lang).nav.articles} →</a>
+      </div>
+    </div>
+  </section>
   <Viewer lang={lang} model="implant" atlas />
-  <Feature lang={lang} />
   <Doctor lang={lang} />
   <Ask lang={lang} />
 </Base>
-
 <script>
   import { initHome } from '../sections/home/home';
   initHome();

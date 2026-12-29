@@ -1,0 +1,86 @@
+---
+import Price from "./Price.astro";
+import { homeCopy } from './copy';
+import { contactLinks } from '../../config/site';
+import { getPages } from '../../content';
+import { sectionUrl, type Locale } from '../../i18n';
+import { serviceSlugs, serviceUrl } from '../../lib/service-pages';
+import { interfaceText } from '../../dental/topics';
+interface Props { lang: Locale }
+const {lang} = Astro.props;
+const c = homeCopy[lang];
+const items = getPages(lang).services.items;
+const book = contactLinks()[0];
+const ui = {
+  ru: {
+    titles: [['Здоровая','улыбка'],['Чистые','зубы'],['Точная','реставрация']],
+    intro:'Я Сейван Хагдуст, стоматолог-терапевт-ортопед. На первом приёме осмотрю зубы и объясню, с чего начать лечение.',
+    descriptions:['Снимаю зубной камень ультразвуком, удаляю налёт с помощью AIRFLOW и полирую поверхность зубов.','При лечении кариеса сохраняю здоровые ткани и восстанавливаю форму зуба, подбирая материал под цвет эмали.'],
+    alt:['Зуб и стоматологическое зеркало','Удаление налёта ультразвуковым скейлером','Керамическая накладка над зубом'],
+    scroll:'Листайте вниз',previous:'Предыдущий раздел',next:'Следующий раздел',nav:'Навигация по услугам',
+  },
+  en: {
+    titles:[['A healthy','smile'],['A fresh','start'],['Natural','contours']],
+    intro:'I’m Dr Saywan Haghdoost, a dentist and prosthodontist. At your first visit, I’ll examine your teeth and explain your treatment options.',
+    descriptions:['I use an ultrasonic scaler to remove tartar, clean away plaque with AIRFLOW and polish your teeth.','When treating a cavity, I preserve healthy tissue and restore the contours of your tooth with a shade that matches your enamel.'],
+    alt:['Tooth and dental mirror','Tooth cleaning with an ultrasonic scaler','Ceramic onlay above a prepared tooth'],
+    scroll:'Scroll to explore',previous:'Previous section',next:'Next section',nav:'Explore services',
+  },
+  fa: {
+    titles:[['لبخند','سالم'],['دندان‌های','تمیز'],['ترمیم','طبیعی']],
+    intro:'من سیوان حق‌دوست، دندانپزشک ایرانی در سن‌پترزبورگ هستم. در اولین جلسه دندان‌هایتان را معاینه می‌کنم و گزینه‌های درمان را توضیح می‌دهم.',
+    descriptions:['جرم دندان را با اولتراسونیک و پلاک را با ایرفلو برمی‌دارم و در پایان سطح دندان‌ها را پولیش می‌کنم.','هنگام درمان پوسیدگی، بافت سالم را حفظ می‌کنم و با انتخاب ماده‌ای همرنگ مینای دندان، فرم طبیعی آن را بازسازی می‌کنم.'],
+    alt:['دندان و آینه معاینه','جرم‌گیری با دستگاه اولتراسونیک','آنله سرامیکی بالای دندان آماده‌شده'],
+    scroll:'پایین بروید',previous:'بخش قبلی',next:'بخش بعدی',nav:'مرور خدمات',
+  }
+}[lang];
+const frames = ['exam','clean','restore'];
+const words = ['Smile','Fresh','Form'];
+---
+<div class="story" data-h-hero>
+  <div class="story-pin">
+    {frames.map((file,i)=>{
+      const Heading = i===0 ? 'h1' : 'h2';
+      return <section class={'scene scene-'+file} aria-labelledby={'headline-'+file}>
+        <div class="scene-curve" aria-hidden="true"></div>
+        <div class="scene-inner">
+          <div class="scene-copy">
+            <div class="scene-label">
+              {i===0 ? <><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg>{c.hero.label}</> : items[i-1].title}
+            </div>
+            <Heading class="scene-title" id={'headline-'+file}>{ui.titles[i][0]}{" "}<em>{ui.titles[i][1]}</em></Heading>
+            <p>{i===0 ? ui.intro : ui.descriptions[i-1]}</p>
+            <div class="scene-actions">
+              <a class="scene-primary" href={i===0?book.href:serviceUrl(lang,serviceSlugs[i-1])} target={i===0?'_blank':undefined} rel={i===0?'noopener':undefined}>
+                {i===0?c.hero.book:c.services.more}
+                <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg>
+              </a>
+              {i===0 ? <a class="scene-alt" href="#treatments">{c.hero.more}</a> : <strong><Price value={items[i-1].price} /></strong>}
+            </div>
+          </div>
+          <div class="scene-art">
+            <span class="scene-script" aria-hidden="true" dir="ltr">{words[i]}</span>
+            <div class="scene-object">
+              <img src={import.meta.env.BASE_URL+'img/home/'+file+'.webp'} alt={ui.alt[i]} width="1180" height="1180" fetchpriority={i===0?'high':'low'} decoding="async" />
+            </div>
+            {i===2 && <div class="scene-options">
+              <a class="scene-chip" href={sectionUrl(lang,'gallery')}>{c.why.b} <span aria-hidden="true">↗︎</span></a>
+              <a class="scene-chip" href="#dental-3d" data-dental-link="caries">{interfaceText[lang][14]} <span aria-hidden="true">↗︎</span></a>
+            </div>}
+          </div>
+        </div>
+      </section>
+    })}
+    <nav class="scene-controls" aria-label={ui.nav}>
+      <button class="scene-down" type="button" data-step="down">
+        <svg width="20" height="24" viewBox="0 0 20 24" stroke="currentColor" stroke-width="1.6" fill="none" aria-hidden="true"><path d="M10 1v21m-7-7 7 7 7-7"/></svg>{ui.scroll}
+      </button>
+      <div class="scene-dots">
+        {frames.map((file,i)=><button type="button" data-jump={i} aria-label={ui.titles[i].join(' ')} aria-current={i===0?'step':undefined}><span/></button>)}
+      </div>
+      <div class="scene-arrows">
+        {['prev','next'].map((step,i)=><button type="button" data-step={step} aria-label={i?ui.next:ui.previous}><svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none" aria-hidden="true"><path d="M2 12h19m-8-8 8 8-8 8"/></svg></button>)}
+      </div>
+    </nav>
+  </div>
+</div>

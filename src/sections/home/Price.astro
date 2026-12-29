@@ -1,0 +1,6 @@
+---
+interface Props { value: string }
+const { value } = Astro.props;
+const start = value.search(/\d/);
+---
+{start < 0 ? value : <>{value.slice(0, start)}<bdi dir="ltr">{value.slice(start)}</bdi></>}
