@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "timeline": {
+    "fps_num": 30,
+    "fps_den": 1,
+    "total_frames": 630,
+    "locale": "ru"
+  },
+  "assets": [
+    {
+      "id": "voice",
+      "lane": "dialogue",
+      "origin": "user-provided",
+      "source_ref": "synthetic:approved-narration",
+      "rights_status": "pending",
+      "rights_note": "Illustrative placeholder only; no actual voice file or authorization included."
+    },
+    {
+      "id": "room",
+      "lane": "ambience",
+      "origin": "self-recorded",
+      "source_ref": "synthetic:empty-room-tone",
+      "rights_status": "pending",
+      "rights_note": "Illustrative placeholder only; use an actual cleared patient-free recording."
+    },
+    {
+      "id": "sweep",
+      "lane": "sfx",
+      "origin": "licensed-sfx",
+      "source_ref": "synthetic:soft-transition",
+      "rights_status": "pending",
+      "rights_note": "Illustrative placeholder only; verify actual source/license before use."
+    },
+    {
+      "id": "click",
+      "lane": "sfx",
+      "origin": "self-recorded",
+      "source_ref": "synthetic:instrument-contact",
+      "rights_status": "pending",
+      "rights_note": "Illustrative placeholder only; use an actual cleared patient-free recording."
+    }
+  ],
+  "cues": [
+    {
+      "asset_id": "room",
+      "label": "Quiet room tone",
+      "start_frame": 0,
+      "end_frame": 630,
+      "gain_db": -24,
+      "fade_in_frames": 6,
+      "fade_out_frames": 12
+    },
+    {
+      "asset_id": "voice",
+      "label": "Continuous approved Russian narration",
+      "start_frame": 6,
+      "end_frame": 616,
+      "gain_db": 0,
+      "fade_in_frames": 1,
+      "fade_out_frames": 2
+    },
+    {
+      "asset_id": "sweep",
+      "label": "Gentle reveal of educational tooth graphic",
+      "start_frame": 55,
+      "end_frame": 75,
+      "gain_db": -16,
+      "fade_in_frames": 2,
+      "fade_out_frames": 6
+    },
+    {
+      "asset_id": "click",
+      "label": "Instrument contact",
+      "start_frame": 229,
+      "end_frame": 240,
+      "gain_db": -20,
+      "fade_in_frames": 1,
+      "fade_out_frames": 3
+    },
+    {
+      "asset_id": "sweep",
+      "label": "Subtle transition to final recommendation",
+      "start_frame": 530,
+      "end_frame": 550,
+      "gain_db": -20,
+      "fade_in_frames": 2,
+      "fade_out_frames": 8
+    }
+  ]
+}
