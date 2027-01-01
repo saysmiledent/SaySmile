@@ -1,7 +1,7 @@
 ---
 import Soon from '../../components/ui/Soon.astro';
 import { getPages } from '../../content';
-import { tutorialVideos, tutorialUi } from '../../content/tutorials';
+import { lessons } from '../../content/tutorials';
 import { topicsByCat } from '../../content/topics';
 import { categories } from '../../content/library-ui';
 import { localeUrl, type Locale } from '../../i18n';
@@ -11,15 +11,22 @@ const { lang } = Astro.props as { lang: Locale };
 const groups = lang === 'fa' ? topicsByCat() : [];
 const fa = (n: number) => n.toLocaleString('fa-IR', { useGrouping: false });
 const p = getPages(lang).tutorials;
-const videos = tutorialVideos[lang];
-const ui = tutorialUi[lang];
+const videos = lessons[lang];
+const hosted = videos.filter(v => v.seconds);
+const linked = videos.filter(v => !v.seconds);
+const date = new Intl.DateTimeFormat(lang === 'fa' ? 'fa-IR' : 'ru-RU', {
+  timeZone: 'Europe/Moscow', year: 'numeric', month: 'short', day: 'numeric',
+});
+const read = lang === 'fa' ? 'خواندن مقاله' : 'Читать статью';
+const watch = lang === 'fa' ? 'دیدن در اینستاگرام' : 'Смотреть в Instagram';
+const article = (v: typeof videos[number]) => `${localeUrl(lang, `articles/${v.article}/`)}#${v.id}`;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 {groups.length > 0 && (
   <section class="sheet" aria-label={p.lead}>
     <div class="container">
-      <p class="intro">هر موضوع به سه شکل آمده و سه شکل به هم لینک شده‌اند: ریل کوتاه، اسلایدهای قدم‌به‌قدم و مقاله‌های پژوهشی. همین موضوع‌ها را در اینستاگرام هم می‌بینید.
+      <p class="intro">برای هر درس این بخش ویدیوی کوتاه، اسلایدهای قدم‌به‌قدم و مقاله‌های پژوهشی آماده شده است.
         {site.instagram && <a href={site.instagram} target="_blank" rel="noopener">صفحهٔ اینستاگرام <bdi>@saywan_h</bdi></a>}
       </p>
       {groups.map(([cat, list]) => (
@@ -49,28 +56,53 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   </section>
 )}
 
-{groups.length === 0 && (videos.length === 0 ? <Soon text={p.soon} /> : (
+{videos.length === 0 && groups.length === 0 && <Soon text={p.soon} />}
+
+{videos.length > 0 && (
   <section class="sheet" aria-label={p.lead}>
-    {lang === 'ru' && <div class="container"><p class="intro">{ui.intro} <a href={site.instagramRu} target="_blank" rel="noopener">{ui.page}</a></p></div>}
-    <div class="container grid">
-      {videos.map((v) => (
-        <article class="vid" data-reveal>
-          <video controls preload="none" playsinline poster={`${base}/videos/${v.id}.jpg`} aria-label={v.title}>
-            <source src={`${base}/videos/${v.id}.mp4`} type="video/mp4" />
-          </video>
-          <div class="vid__body">
-            <h2>{v.title}</h2>
-            <p>{v.text}</p>
-            <p class="vid__meta">
-              {v.duration && <span>{v.duration}</span>}
-              {v.instagram && <a href={v.instagram} target="_blank" rel="noopener">{ui.watchIg}</a>}
-            </p>
-          </div>
-        </article>
-      ))}
+    <div class="container">
+      {lang === 'ru' ? (
+        <p class="intro">Короткие ответы на вопросы пациентов. Все ролики опубликованы в Instagram
+          <a href={site.instagramRu} target="_blank" rel="noopener noreferrer">@dr.say1</a>
+        </p>
+      ) : <h2>ویدیوهای بیشتر همراه با مقاله</h2>}
+      <ul class="reels">
+        {linked.map(v => (
+          <li>
+            <div>
+              <time datetime={v.posts[0].uploaded}>{date.format(new Date(v.posts[0].uploaded))}</time>
+              <a class="subject" href={article(v)}>{v.title}</a>
+            </div>
+            <div class="actions">
+              <a href={article(v)} aria-label={`${read} · ${v.title}`}>{read}</a>
+              <a href={v.posts[0].instagram} aria-label={`${watch} · ${v.title}`} rel="noopener noreferrer" target="_blank">{watch}</a>
+            </div>
+          </li>
+        ))}
+      </ul>
+      {hosted.length > 0 && (
+        <div class="grid">
+          {hosted.map(v => (
+            <article class="vid" id={v.id}>
+              <video controls preload="none" playsinline poster={`${base}/videos/${v.id}.jpg`} aria-label={v.title}>
+                <source src={`${base}/videos/${v.id}.mp4`} type="video/mp4" />
+              </video>
+              <div class="vid__body">
+                <h2>{v.title}</h2>
+                <p>{v.text}</p>
+                <div class="actions">
+                  <span dir="ltr">{Math.floor(v.seconds! / 60)}:{String(v.seconds! % 60).padStart(2, '0')}</span>
+                  <a href={article(v)} aria-label={`${read} · ${v.title}`}>{read}</a>
+                  <a href={v.posts[0].instagram} aria-label={`${watch} · ${v.title}`} target="_blank" rel="noopener noreferrer">{watch}</a>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
     </div>
   </section>
-))}
+)}
 
 <style>
   .intro { max-inline-size: 62ch; color: var(--text-muted); margin: 0 0 2.5rem; }
@@ -86,10 +118,20 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   .topic__f { display: flex; flex-wrap: wrap; gap: 0.4rem; }
   .grid { display: grid; gap: clamp(1.25rem, 3vw, 2rem); grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
   .vid { display: grid; gap: 0.9rem; align-content: start; background: var(--surface, #fff); border: 1px solid var(--line); border-radius: 1.4rem; overflow: hidden; box-shadow: var(--shadow); }
-  .vid video { width: 100%; aspect-ratio: 9 / 16; max-height: 32rem; object-fit: cover; background: #141815; display: block; }
+  .vid video { width: 100%; aspect-ratio: 9 / 16; max-height: 32rem; object-fit: contain; background: #141815; display: block; }
   .vid__body { display: grid; gap: 0.5rem; padding: 0 1.1rem 1.2rem; }
   .vid h2 { font-size: 1.1rem; line-height: 1.35; margin: 0; }
   .vid p { margin: 0; color: var(--text-muted); font-size: 0.95rem; line-height: 1.65; }
-  .vid__meta { display: flex; gap: 0.9rem; flex-wrap: wrap; align-items: center; font-size: 0.85rem !important; }
-  .vid__meta a { text-decoration: underline; text-underline-offset: 3px; color: var(--accent-ink); min-height: 44px; display: inline-flex; align-items: center; }
+  .reels { list-style: none; padding: 0; margin: 1.5rem 0 3rem; border-top: 1px solid var(--line); }
+  .reels li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.35rem 2rem; padding: 1.15rem 0; border-bottom: 1px solid var(--line); }
+  .reels li > div:first-child { flex: 1 1 23rem; min-width: 0; }
+  time { color: var(--text-muted); font-size: 0.9rem; }
+  .subject { font-size: clamp(1.1rem, 2vw, 1.35rem); line-height: 1.45; font-weight: 600; }
+  .subject:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0 1.25rem; font-size: 0.95rem; }
+  .actions a { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 0.22em; }
+  .subject, .actions a { display: flex; min-height: 44px; align-items: center; }
+  .subject:focus-visible, .actions a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  .vid { scroll-margin-top: calc(var(--header-h) + 2rem); }
+  @media (max-width: 400px) { .topic a { grid-template-columns: 30% minmax(0, 1fr); } .topic__body { padding: 0.85rem; } }
 </style>

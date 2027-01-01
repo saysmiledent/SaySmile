@@ -1,5 +1,6 @@
 // Structured data (schema.org JSON-LD) shared by all pages.
 // Entities have stable @ids so pages can reference them: #clinic (Dentist), #doctor (Person), #website.
+import { localPlayers, videoSchema } from './videos';
 import { site } from '../config/site';
 import { docs } from '../content/docs';
 import { library } from '../content/library-data';
@@ -139,8 +140,6 @@ export function libraryList(lang: Locale, name: string, path: string, origin: UR
 }
 
 const vid = (path: string, origin: URL) => abs(`${import.meta.env.BASE_URL}${path}`, origin);
-const iso = (sec: number) => `PT${Math.floor(sec / 60) ? `${Math.floor(sec / 60)}M` : ''}${sec % 60}S`;
-
 /** The tutorials hub: a list of topic pages (Farsi). */
 export function topicsList(name: string, path: string, origin: URL): Json {
   return {
@@ -159,24 +158,13 @@ export function topicsList(name: string, path: string, origin: URL): Json {
 export function topicSchema(t: Topic, origin: URL): Json[] {
   const url = abs(localeUrl('fa', `tutorials/${t.id}/`), origin);
   const root = abs(localeUrl('ru'), origin);
-  const thumb = vid(`videos/${t.id}.jpg`, origin);
   const cover = vid(`videos/${t.id}/s01.webp`, origin);
   const lib = topicLibrary(t);
   const video: Json = {
-    '@type': 'VideoObject',
+    ...videoSchema(localPlayers.find(p => p.lang === 'fa' && p.id === t.id)!, origin),
     '@id': `${url}#video`,
-    name: t.title,
     description: `${t.reel.summary} ${t.reel.stages.map((x) => `${x.when}: ${x.what}`).join('؛ ')}.`,
-    thumbnailUrl: [thumb],
-    // Publication records currently store a calendar date, not the exact upload time.
-    // Normalize date-only records to the start of the day in the clinic's local time zone.
-    uploadDate: /^\d{4}-\d{2}-\d{2}$/.test(t.iso) ? `${t.iso}T00:00:00+03:00` : t.iso,
-    duration: iso(t.reel.seconds),
-    contentUrl: vid(`videos/${t.id}.mp4`, origin),
     isFamilyFriendly: true,
-    sameAs: t.reel.instagram,
-    author: { '@id': `${root}#doctor` },
-    publisher: { '@id': `${root}#clinic` },
   };
   const article: Json = {
     '@type': 'Article',

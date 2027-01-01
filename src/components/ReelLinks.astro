@@ -1,0 +1,47 @@
+---
+import { lessonsForArticle } from '../content/tutorials';
+import { sectionUrl, type Locale } from '../i18n';
+
+interface Props { lang: Locale; slug: string }
+const { lang, slug } = Astro.props;
+const related = lessonsForArticle(lang, slug);
+const fa = lang === 'fa';
+const format = new Intl.DateTimeFormat(fa ? 'fa-IR' : 'ru-RU', {
+  timeZone: 'Europe/Moscow', day: 'numeric', month: 'long', year: 'numeric',
+  hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+});
+---
+
+{related.map((lesson) => (
+  <section class="lesson" id={lesson.id} aria-labelledby={`heading-${lesson.id}`}>
+    <h2 id={`heading-${lesson.id}`}>{lesson.title}</h2>
+    <p>{lesson.text}</p>
+    <div class="actions">
+      {lesson.seconds && (
+        <a href={`${sectionUrl(lang, 'tutorials')}#${lesson.id}`}>
+          {fa ? 'پخش در سایت' : 'Смотреть на сайте'}
+        </a>
+      )}
+      {lesson.posts.map((post) => (
+        <a href={post.instagram} target="_blank" rel="noopener noreferrer" data-reel>
+          {fa ? 'ویدیو در اینستاگرام' : 'Видео в Instagram'}
+          <time datetime={post.uploaded}>{format.format(new Date(post.uploaded))}</time>
+        </a>
+      ))}
+    </div>
+    <div class="sources">
+      {lesson.sources.map(([label, href]) => <a href={href} target="_blank" rel="noopener noreferrer">{label}</a>)}
+    </div>
+  </section>
+))}
+
+<style>
+  .lesson { margin-block: 2rem; padding-inline-start: clamp(1rem, 3vw, 1.75rem); border-inline-start: 3px solid var(--accent); scroll-margin-top: calc(var(--header-h) + 2rem); }
+  .lesson h2 { margin: 0 0 0.65rem; font-size: clamp(1.3rem, 3vw, 1.65rem); line-height: 1.35; }
+  .lesson p { margin: 0 0 0.7rem; font-size: 1.06rem; }
+  .actions, .sources { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; }
+  .lesson a { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0.2rem 0.6rem; min-height: 44px; color: var(--accent-ink); overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 0.22em; }
+  .actions a { font-weight: 650; }
+  time, .sources a { font-size: 0.92rem; font-weight: 450; color: var(--text-muted); }
+  .lesson a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+</style>

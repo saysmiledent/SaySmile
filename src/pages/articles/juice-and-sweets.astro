@@ -1,0 +1,51 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import ReelLinks from '../../components/ReelLinks.astro';
+import { getPages } from '../../content';
+import { nutrition as guide, lessonsForArticle } from '../../content/tutorials';
+import { localeUrl, sectionUrl } from '../../i18n';
+import { breadcrumb } from '../../lib/seo';
+
+const path = `articles/${guide.slug}/`;
+const url = new URL(localeUrl('ru', path), Astro.site).href;
+const lessons = lessonsForArticle('ru', guide.slug);
+const back = { href: sectionUrl('ru', 'articles'), label: 'Все статьи' };
+const schema = [
+  breadcrumb([
+    { name: 'SaySmile', path: localeUrl('ru') },
+    { name: back.label, path: back.href },
+    { name: guide.title, path: localeUrl('ru', path) },
+  ], Astro.site!),
+  {
+    '@type': 'Article', '@id': `${url}#article`, url, mainEntityOfPage: url,
+    headline: guide.title, description: guide.description, abstract: guide.lead,
+    publisher: { '@id': new URL(`${localeUrl('ru')}#clinic`, Astro.site).href },
+    citation: [...lessons.flatMap(l => l.sources.map(([, href]) => href)), guide.source],
+    isAccessibleForFree: true,
+  },
+];
+---
+
+<Base lang="ru" path={path} current="articles" title={guide.title} description={guide.description}
+  ogType="article" schema={schema} singleLanguage>
+  <PageHero lang="ru" small title={guide.title} back={back} />
+  <article class="sheet">
+    <div class="container guide">
+      <p class="lead">{guide.lead}</p>
+      <ReelLinks lang="ru" slug={guide.slug} />
+      <h2>Что можно изменить за завтраком</h2>
+      <p>{guide.closing}</p>
+      <p><a href={guide.source} rel="noopener noreferrer" target="_blank">NHS · Ежедневный уход за зубами</a></p>
+      <p><a href={localeUrl('ru', 'articles/caries-treatment/')}>Как распознать и лечить кариес</a></p>
+      <p class="note">{getPages('ru').articles.disclaimer}</p>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .guide { max-width: 46rem; font-size: 1.08rem; }
+  .lead { font-size: clamp(1.2rem, 2.5vw, 1.5rem); line-height: 1.5; }
+  .guide a { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 0.22em; }
+  .note { color: var(--text-muted); font-size: 0.92rem; }
+</style>

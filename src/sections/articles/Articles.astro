@@ -1,5 +1,6 @@
 ---
 import { articles } from '../../content/articles';
+import { nutrition } from '../../content/tutorials';
 import Library from './Library.astro';
 import { getPages } from '../../content';
 import { localeUrl, type Locale } from '../../i18n';
@@ -10,6 +11,16 @@ const p = getPages(lang).articles;
 <section class="sheet" aria-label={p.lead}>
 <div class="container">
 <ul class="list" data-reveal-group>
+  {lang === 'ru' && (
+    <li class="card" data-reveal>
+      <a class="card__link" href={localeUrl(lang, `articles/${nutrition.slug}/`)}>
+        <span class="meta">Питание и здоровье зубов</span>
+        <h2>{nutrition.title}</h2>
+        <p>{nutrition.lead}</p>
+        <span class="more">{p.read} →</span>
+      </a>
+    </li>
+  )}
   {articles.map((a) => {
     const t = a.text[lang];
     return (

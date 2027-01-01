@@ -3,6 +3,7 @@ import type { APIRoute } from 'astro';
 import { articles } from '../content/articles';
 import { libraryArticles } from '../content/library-articles';
 import { localeUrl, locales } from '../i18n';
+import { lessons, nutrition } from '../content/tutorials';
 import { topics, topicLibrary } from '../content/topics';
 
 export const GET: APIRoute = ({ site: origin }) => {
@@ -10,11 +11,23 @@ export const GET: APIRoute = ({ site: origin }) => {
   const out: string[] = ['# SaySmile: articles (full text)', '', '> Author: Dr. Seivan (доктор Сейван), dentist, GAM Clinic, St. Petersburg. Informational only; contraindications exist; consult a specialist.', ''];
   for (const lang of locales) {
     out.push(`# Language: ${lang}`, '');
+    const related = (slug: string) => {
+      for (const l of lessons[lang].filter(v => v.article === slug)) {
+        out.push(`### ${l.title}`, l.text, ...l.posts.map(p => `- ${p.uploaded} ${p.instagram}`),
+          ...l.sources.map(([label, href]) => `- ${label} ${href}`), '');
+      }
+    };
+    if (lang === 'ru') {
+      out.push(`## ${nutrition.title}`, `URL: ${u(localeUrl(lang, `articles/${nutrition.slug}/`))}`, nutrition.lead, '');
+      related(nutrition.slug);
+      out.push(nutrition.closing, nutrition.source, '');
+    }
     for (const a of [...articles, ...libraryArticles]) {
       const t = a.text[lang];
       out.push(`## ${t.title}`, `URL: ${u(localeUrl(lang, `articles/${a.slug}/`))}`, `Published: ${a.iso}`, '', t.lead, '');
       out.push(...t.key.map((k) => `- ${k}`), '');
       for (const s of t.sections) out.push(`### ${s.h}`, ...s.p, '');
+      related(a.slug);
       out.push(a.lib ? 'Plain-language retelling of a published paper. Original:' : 'Sources:', ...a.refs.map((r) => `- ${r.text} https://doi.org/${r.doi} https://pubmed.ncbi.nlm.nih.gov/${r.pmid}/`), '');
     }
   }
