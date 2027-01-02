@@ -11,6 +11,8 @@ import { relatedService, relatedContentCopy, serviceSlugs, serviceCopy, serviceU
 import { articles, type Article } from '../content/articles';
 import { libraryArticles, firstAuthor } from '../content/library-articles';
 import { libraryArticleUi, categories, evidenceNote } from '../content/library-ui';
+import ReelLinks from './ReelLinks.astro';
+import { nutrition } from '../content/tutorials';
 import EvidenceMark from './EvidenceMark.astro';
 import { topicsForArticle, topicPath } from '../content/topics';
 
@@ -137,6 +139,11 @@ const schema = [
         </section>
       )}
 
+      <ReelLinks lang={lang} slug={article.slug} />
+      {lang === 'ru' && article.slug === 'caries-treatment' && (
+        <p class="diet"><a href={localeUrl(lang, `articles/${nutrition.slug}/`)}>{nutrition.title}</a></p>
+      )}
+
       {linkedTopics.length > 0 && (
         <aside class="vtopic" aria-labelledby="vt-h">
           <h2 id="vt-h">ویدیو و اسلاید دربارهٔ همین موضوع</h2>
@@ -198,6 +205,7 @@ const schema = [
   .vtopic a { display: grid; gap: 0.2rem; padding: 0.6rem 0; min-block-size: 2.75rem; }
   .vtopic strong { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
   .vtopic span { color: var(--text-muted); font-size: 0.93rem; }
+  .diet a { text-decoration: underline; text-underline-offset: 3px; color: var(--accent-ink); }
   .disc { margin-top: 2rem; font-size: 0.9rem; color: var(--text-muted); padding-top: 1rem; border-top: 1px solid var(--line); }
   .more h2.sec-title { margin: 0 0 1.5rem; font-size: clamp(1.7rem, 3.2vw, 2.4rem); }
   .more ul { list-style: none; padding: 0; margin: 0; display: grid; border-top: 1px solid rgb(39 39 42 / 0.25); }

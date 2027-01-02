@@ -6,6 +6,7 @@ import { getPages } from '../content';
 import { docs } from '../content/docs';
 import { getDictionary, localeUrl, visibleSections, sectionUrl, locales } from '../i18n';
 import { site } from '../config/site';
+import { lessons, nutrition } from '../content/tutorials';
 import { topics, topicLibrary } from '../content/topics';
 
 export const GET: APIRoute = ({ site: origin }) => {
@@ -37,6 +38,15 @@ export const GET: APIRoute = ({ site: origin }) => {
   lines.push(`- [Library page](${u(sectionUrl('ru', 'articles'))}#library)`);
   for (const e of library) lines.push(`- [${e.ru.title}](${u(localeUrl('ru', `articles/${e.slug}/`))}): ${e.ru.sum} (${e.journal}, ${e.year}) https://doi.org/${e.doi}`);
   lines.push('');
+  lines.push(`## [${nutrition.title}](${u(localeUrl('ru', `articles/${nutrition.slug}/`))})`, nutrition.description, '');
+  for (const lang of ['ru', 'fa'] as const) {
+    lines.push(lang === 'ru' ? '## Видео и статьи' : '## ویدیو و مقاله');
+    for (const l of lessons[lang]) {
+      lines.push(`- [${l.title}](${u(localeUrl(lang, `articles/${l.article}/`))}#${l.id})`);
+      for (const p of l.posts) lines.push(`  - ${p.uploaded} ${p.instagram}`);
+    }
+    lines.push('');
+  }
   lines.push('## Видео и слайды на персидском / Farsi video lessons (reel + slides + linked research)');
   lines.push(`- [ویدیوهای آموزشی](${u(sectionUrl('fa', 'tutorials'))}): hub of all topics`);
   for (const t of topics) {

@@ -17,6 +17,8 @@ class Page(HTMLParser):
         self.canonical = ''
         self.alternates = []
         self.related = False
+        self.lang = ''
+        self.reels = []
         self.headings, self.links, self.media = [], [], []
         self.ids, self.missing_alt = set(), []
         self.schema = 0
@@ -25,6 +27,8 @@ class Page(HTMLParser):
         self.feed(path.read_text(encoding='utf-8'))
     def handle_starttag(self, tag, attrs):
         d = dict(attrs)
+        if tag == 'html': self.lang = d.get('lang')
+        if tag == 'a' and 'data-reel' in d: self.reels.append(d['href'])
         if tag == 'title': self.in_title = True
         if tag in ('h1', 'h2', 'h3', 'h4', 'h5', 'h6'): self.headings.append(int(tag[1]))
         if 'id' in d: self.ids.add(d['id'])
@@ -112,6 +116,16 @@ def video_objects(value):
         for child in value:
             yield from video_objects(child)
 
+# A unique post may be linked from its own language only. Hosted Persian
+# reels have a topic page instead of a direct Instagram button in the article.
+post_pages = {}
+for url, page in pages.items():
+    for link in page.reels:
+        assert '/articles/' in url and page.lang in ('ru', 'fa'), url
+        assert re.fullmatch(r'https://www\.instagram\.com/reel/[\w-]+/', link), link
+        assert link not in post_pages, ('duplicate article reel', link)
+        post_pages[link] = url
+
 video_count = 0
 for url, page in pages.items():
     for graph in page.json_ld:
@@ -122,5 +136,16 @@ for url, page in pages.items():
             ), (url, 'invalid or missing timezone in video uploadDate', upload)
             timestamp = datetime.fromisoformat(upload.replace('Z', '+00:00'))
             assert timestamp.utcoffset() is not None, (url, 'video timezone missing')
+            assert video.get('inLanguage') == page.lang, (url, 'wrong video language')
+            assert re.fullmatch(r'PT[1-9]\d*S', video['duration']), (url, video['duration'])
+            assert video['sameAs'] in page.links, (url, 'missing original link')
+            player = video['embedUrl']
+            assert player not in urls, (player, 'player should be outside sitemap')
+            assert re.fullmatch(r'https://saysmiledent\.github\.io/SaySmile/embed/[\w-]+/', player), player
+            player_page = Page(root / urlparse(player).path.removeprefix('/SaySmile/') / 'index.html')
+            assert 'noindex' in player_page.meta.get('robots', '') and player_page.lang == page.lang, player
+            for asset in (video['contentUrl'], *video['thumbnailUrl']):
+                assert asset in [urljoin(player, src) for src in player_page.media], (player, asset)
+                assert asset in [urljoin(url, src) for src in page.media], (url, asset)
             video_count += 1
 print(f'{video_count} VideoObject publication timestamps validated (ISO 8601 with timezone).')

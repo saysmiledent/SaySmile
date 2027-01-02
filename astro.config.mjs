@@ -8,7 +8,7 @@ export default defineConfig({
   trailingSlash: 'always',
   integrations: [
     sitemap({
-      filter: (page) => !/\/SaySmile\/en\/tutorials\/$/.test(page),
+      filter: (page) => !/\/SaySmile\/(?:en\/tutorials\/$|embed\/)/.test(page),
       i18n: { defaultLocale: 'ru', locales: { ru: 'ru', fa: 'fa', en: 'en' } },
     }),
   ],
