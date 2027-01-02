@@ -3,7 +3,7 @@ import { registerHooks } from 'node:module';
 import { existsSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { lessons, lessonsForArticle, nutrition } from '../src/content/tutorials.ts';
+import { lessons, lessonsForArticle, nutrition, localClipForPost } from '../src/content/tutorials.ts';
 import { articles } from '../src/content/articles.ts';
 import { library } from '../src/content/library-data.ts';
 
@@ -61,21 +61,23 @@ test('the nutrition guide covers both diet questions and only has a Russian rout
 });
 
 
-test('native players have checked-in video and poster; embed-only posts are explicit', () => {
+test('every hosted player maps to exactly one original post and real local assets', () => {
+  const ids = new Set(topics.map(t => t.id)); let native = ids.size, conditional = 0;
   for (const group of Object.values(lessons)) {
     for (const lesson of group) {
-      if (lesson.seconds) {
-        assert(existsSync(new URL('../public/videos/' + lesson.id + '.mp4', import.meta.url)), lesson.id);
-        assert(existsSync(new URL('../public/videos/' + lesson.id + '.jpg', import.meta.url)), lesson.id);
-        assert(!lesson.posts[0].instagramEmbed, lesson.id);
-      }
-      for (const p of lesson.posts) {
-        if (p.instagramEmbed) assert(!lesson.seconds, lesson.id);
+      for (const post of lesson.posts) {
+        const clip = localClipForPost(lesson, post);
+        if (clip) {
+          assert(!post.instagramEmbed, clip.id);
+          assert(!ids.has(clip.id), clip.id); ids.add(clip.id);
+          assert(clip.seconds > 0 && Number.isFinite(clip.seconds), clip.id);
+          assert(existsSync(new URL('../public/videos/' + clip.id + '.mp4', import.meta.url)), clip.id);
+          assert(existsSync(new URL('../public/videos/' + clip.id + '.jpg', import.meta.url)), clip.id);
+          native++;
+        } else if (post.instagramEmbed) conditional++;
       }
     }
   }
-  assert(lessons.ru.find(l => l.id === 'ru-juice')?.seconds === 21.24);
-  assert(lessons.ru.find(l => l.id === 'ru-floss')?.seconds === 25.8);
-  assert(lessons.ru.find(l => l.id === 'ru-sweets')?.posts[0].instagramEmbed);
-
+  assert.equal(native, 18);
+  assert.equal(conditional, 2);
 });
