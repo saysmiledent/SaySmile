@@ -1,0 +1,16 @@
+---
+interface Props { id: string; title: string; lang: 'ru' | 'fa' | 'en'; preload?: 'none' | 'metadata'; }
+const { id, title, lang, preload = 'metadata' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<figure class="native-reel">
+  <video controls playsinline preload={preload} width="720" height="1280"
+    aria-label={title} poster={`${base}/videos/${id}.jpg`}>
+    <source src={`${base}/videos/${id}.mp4`} type="video/mp4" />
+    <a href={`${base}/videos/${id}.mp4`}>{lang === 'fa' ? 'پخش فایل ویدیو' : 'Открыть файл видео'}</a>
+  </video>
+</figure>
+<style>
+  .native-reel { margin: 1.15rem auto; max-inline-size: min(100%, 22rem); }
+  video { display: block; inline-size: 100%; block-size: auto; max-block-size: min(72vh, 38rem); aspect-ratio: 9 / 16; object-fit: contain; background: #141815; border-radius: var(--radius-lg, 1rem); }
+</style>

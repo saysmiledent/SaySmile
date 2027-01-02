@@ -17,7 +17,7 @@ const base = import.meta.env.BASE_URL;
     <title>{player.title}</title>
   </head>
   <body>
-    <video controls playsinline preload="none" aria-label={player.title} poster={`${base}videos/${player.id}.jpg`}>
+    <video controls playsinline preload="metadata" aria-label={player.title} poster={`${base}videos/${player.id}.jpg`}>
       <source src={`${base}videos/${player.id}.mp4`} type="video/mp4" />
       <a href={player.instagram}>{player.title}</a>
     </video>

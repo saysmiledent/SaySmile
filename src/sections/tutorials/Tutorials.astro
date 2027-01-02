@@ -1,24 +1,26 @@
 ---
 import Soon from '../../components/ui/Soon.astro';
 import { getPages } from '../../content';
-import { lessons } from '../../content/tutorials';
+import { lessons, localClipForPost } from '../../content/tutorials';
 import { topicsByCat } from '../../content/topics';
 import { categories } from '../../content/library-ui';
 import { localeUrl, type Locale } from '../../i18n';
 import { site } from '../../config/site';
+import { lessonPlayers } from '../../lib/videos';
 const { lang } = Astro.props as { lang: Locale };
 // Topics (reel + slides + articles) exist in Farsi only
 const groups = lang === 'fa' ? topicsByCat() : [];
 const fa = (n: number) => n.toLocaleString('fa-IR', { useGrouping: false });
 const p = getPages(lang).tutorials;
 const videos = lessons[lang];
-const hosted = videos.filter(v => v.seconds);
-const linked = videos.filter(v => !v.seconds);
+const hosted = lessonPlayers.filter(v => v.lang === lang);
+const linked = videos.filter(v => v.posts.some(post => !localClipForPost(v, post)));
 const date = new Intl.DateTimeFormat(lang === 'fa' ? 'fa-IR' : 'ru-RU', {
   timeZone: 'Europe/Moscow', year: 'numeric', month: 'short', day: 'numeric',
 });
 const read = lang === 'fa' ? 'خواندن مقاله' : 'Читать статью';
 const watch = lang === 'fa' ? 'دیدن در اینستاگرام' : 'Смотреть в Instagram';
+const roundSeconds = (n: number) => Math.round(n);
 const article = (v: typeof videos[number]) => `${localeUrl(lang, `articles/${v.article}/`)}#${v.id}`;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
@@ -75,7 +77,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
             </div>
             <div class="actions">
               <a href={article(v)} aria-label={`${read} · ${v.title}`}>{read}</a>
-              <a href={v.posts[0].instagram} aria-label={`${watch} · ${v.title}`} rel="noopener noreferrer" target="_blank">{watch}</a>
+              {v.posts.some(post => post.instagramEmbed && !localClipForPost(v, post)) ? (
+                <a href={article(v)}>{lang === 'fa' ? 'پخش‌کننده در مقاله' : 'Плеер в статье'}</a>
+              ) : (
+                <a href={v.posts[0].instagram} aria-label={`${watch} · ${v.title}`} rel="noopener noreferrer" target="_blank">{watch}</a>
+              )}
             </div>
           </li>
         ))}
@@ -89,11 +95,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
               </video>
               <div class="vid__body">
                 <h2>{v.title}</h2>
-                <p>{v.text}</p>
+                <p>{v.summary}</p>
                 <div class="actions">
-                  <span dir="ltr">{Math.floor(v.seconds! / 60)}:{String(v.seconds! % 60).padStart(2, '0')}</span>
-                  <a href={article(v)} aria-label={`${read} · ${v.title}`}>{read}</a>
-                  <a href={v.posts[0].instagram} aria-label={`${watch} · ${v.title}`} target="_blank" rel="noopener noreferrer">{watch}</a>
+                  <span dir="ltr">{Math.floor(roundSeconds(v.seconds!) / 60)}:{String(roundSeconds(v.seconds!) % 60).padStart(2, '0')}</span>
+                  <a href={article(v.lesson)} aria-label={`${read} · ${v.title}`}>{read}</a>
+                  <a href={v.instagram} aria-label={`${watch} · ${v.title}`} target="_blank" rel="noopener noreferrer">{watch}</a>
                 </div>
               </div>
             </article>

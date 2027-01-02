@@ -1,6 +1,8 @@
 ---
-import { lessonsForArticle } from '../content/tutorials';
-import { sectionUrl, type Locale } from '../i18n';
+import NativeReel from './NativeReel.astro';
+import InstagramReelEmbed from './InstagramReelEmbed.astro';
+import { lessonsForArticle, localClipForPost } from '../content/tutorials';
+import { type Locale } from '../i18n';
 
 interface Props { lang: Locale; slug: string }
 const { lang, slug } = Astro.props;
@@ -16,18 +18,28 @@ const format = new Intl.DateTimeFormat(fa ? 'fa-IR' : 'ru-RU', {
   <section class="lesson" id={lesson.id} aria-labelledby={`heading-${lesson.id}`}>
     <h2 id={`heading-${lesson.id}`}>{lesson.title}</h2>
     <p>{lesson.text}</p>
-    <div class="actions">
-      {lesson.seconds && (
-        <a href={`${sectionUrl(lang, 'tutorials')}#${lesson.id}`}>
-          {fa ? 'پخش در سایت' : 'Смотреть на сайте'}
-        </a>
-      )}
-      {lesson.posts.map((post) => (
-        <a href={post.instagram} target="_blank" rel="noopener noreferrer" data-reel>
-          {fa ? 'ویدیو در اینستاگرام' : 'Видео в Instagram'}
-          <time datetime={post.uploaded}>{format.format(new Date(post.uploaded))}</time>
-        </a>
-      ))}
+    <div class:list={['post-grid', { 'post-grid--many': lesson.posts.length > 1 }]}>
+      {lesson.posts.map((post, index) => {
+        const clip = localClipForPost(lesson, post);
+        const label = format.format(new Date(post.uploaded));
+        return (
+          <div class="post-card">
+            {clip && (
+              <NativeReel id={clip.id} title={lesson.posts.length > 1 ? `${lesson.title} · ${label}` : lesson.title}
+                lang={lang} preload={index === 0 ? 'metadata' : 'none'} />
+            )}
+            {post.instagramEmbed && !clip && (
+              <InstagramReelEmbed permalink={post.instagram} label={label} lang={lang} />
+            )}
+            <div class="actions">
+              <a href={post.instagram} target="_blank" rel="noopener noreferrer" data-reel>
+                {fa ? 'ویدیو در اینستاگرام' : 'Видео в Instagram'}
+                <time datetime={post.uploaded}>{label}</time>
+              </a>
+            </div>
+          </div>
+        );
+      })}
     </div>
     <div class="sources">
       {lesson.sources.map(([label, href]) => <a href={href} target="_blank" rel="noopener noreferrer">{label}</a>)}
@@ -39,6 +51,9 @@ const format = new Intl.DateTimeFormat(fa ? 'fa-IR' : 'ru-RU', {
   .lesson { margin-block: 2rem; padding-inline-start: clamp(1rem, 3vw, 1.75rem); border-inline-start: 3px solid var(--accent); scroll-margin-top: calc(var(--header-h) + 2rem); }
   .lesson h2 { margin: 0 0 0.65rem; font-size: clamp(1.3rem, 3vw, 1.65rem); line-height: 1.35; }
   .lesson p { margin: 0 0 0.7rem; font-size: 1.06rem; }
+  .post-grid { display: grid; gap: .75rem; margin-block: .6rem 1.1rem; }
+  .post-grid--many { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+  .post-grid--many .post-card { min-width: 0; border: 1px solid var(--line); padding: .8rem; border-radius: .9rem; }
   .actions, .sources { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; }
   .lesson a { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0.2rem 0.6rem; min-height: 44px; color: var(--accent-ink); overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 0.22em; }
   .actions a { font-weight: 650; }

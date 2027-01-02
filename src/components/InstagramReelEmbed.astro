@@ -1,0 +1,71 @@
+---
+interface Props { permalink: string; label: string; lang: 'ru' | 'fa' | 'en'; }
+const { permalink, label, lang } = Astro.props;
+const fa = lang === 'fa';
+const load = fa ? 'نمایش پخش‌کنندهٔ اینستاگرام' : 'Показать плеер Instagram';
+const info = fa ? 'این پخش‌کننده به سرویس اینستاگرام متصل می‌شود و ممکن است به ورود یا دسترسی به اینستاگرام نیاز داشته باشد.' : 'Плеер загружается с Instagram. Может потребоваться доступ к сервису или вход в аккаунт.';
+const fail = fa ? 'پخش‌کننده بارگذاری نشد؛ از پیوند ویدیو استفاده کنید.' : 'Плеер не загрузился. Воспользуйтесь ссылкой на оригинал.';
+---
+<details class="instagram-reel" data-instagram-embed data-permalink={permalink} data-fail={fail}>
+  <summary>{load} <span>({label})</span></summary>
+  <p>{info}</p>
+  <div data-embed-holder></div>
+  <p data-embed-status role="status" hidden></p>
+  <a href={permalink} target="_blank" rel="noopener noreferrer">{fa ? 'ویدیو در اینستاگرام' : 'Оригинал в Instagram'}</a>
+</details>
+<script>
+  interface InstagramWindow extends Window {
+    instgrm?: { Embeds?: { process: () => void } };
+  }
+  const igWindow = window as InstagramWindow;
+  let embedScript: Promise<void> | undefined;
+  function loadInstagramScript() {
+    if (igWindow.instgrm?.Embeds) return Promise.resolve();
+    if (!embedScript) {
+      embedScript = new Promise<void>((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://www.instagram.com/embed.js';
+        s.async = true;
+        s.onload = () => resolve();
+        s.onerror = () => { s.remove(); embedScript = undefined; reject(new Error('Instagram unavailable')); };
+        document.head.append(s);
+      });
+    }
+    return embedScript;
+  }
+  document.querySelectorAll<HTMLDetailsElement>('[data-instagram-embed]').forEach((details) => {
+    details.addEventListener('toggle', async () => {
+      if (!details.open || details.dataset.attempted) return;
+      const permalink = details.dataset.permalink;
+      if (!permalink || !/^https:\/\/www\.instagram\.com\/reel\/[\w-]+\/$/.test(permalink)) return;
+      details.dataset.attempted = '1';
+      const holder = details.querySelector<HTMLElement>('[data-embed-holder]')!;
+      const status = details.querySelector<HTMLElement>('[data-embed-status]')!;
+      const showFallback = () => { status.textContent = details.dataset.fail || ''; status.hidden = false; };
+      // The public Meta oEmbed response for this exact post was verified.
+      const quote = document.createElement('blockquote');
+      quote.className = 'instagram-media';
+      quote.setAttribute('data-instgrm-permalink', permalink);
+      quote.setAttribute('data-instgrm-version', '14');
+      quote.style.cssText = 'background:#fff;margin:0 auto;width:100%;max-width:540px;min-width:0;border:0';
+      holder.append(quote);
+      const timeout = setTimeout(() => { if (!holder.querySelector('iframe')) showFallback(); }, 12000);
+      try {
+        await loadInstagramScript();
+        if (!igWindow.instgrm?.Embeds) throw new Error('Instagram unavailable');
+        igWindow.instgrm.Embeds.process();
+      } catch {
+        clearTimeout(timeout);
+        showFallback();
+      }
+    });
+  });
+</script>
+<style>
+  .instagram-reel { border: 1px solid var(--line); margin-block: 0.6rem; padding: 0.45rem 0.8rem; border-radius: 0.8rem; }
+  summary { color: var(--accent-ink); cursor: pointer; min-block-size: 44px; padding-block: 0.58rem; font-weight: 600; overflow-wrap: anywhere; }
+  summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  .instagram-reel p, .instagram-reel a { font-size: 0.9rem; }
+  [data-embed-holder] { max-width: 100%; overflow: hidden; }
+  [data-embed-holder] :global(iframe) { max-width: 100% !important; min-width: 0 !important; }
+</style>

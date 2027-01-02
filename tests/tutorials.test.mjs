@@ -3,7 +3,7 @@ import { registerHooks } from 'node:module';
 import { existsSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { lessons, lessonsForArticle, nutrition } from '../src/content/tutorials.ts';
+import { lessons, lessonsForArticle, nutrition, localClipForPost } from '../src/content/tutorials.ts';
 import { articles } from '../src/content/articles.ts';
 import { library } from '../src/content/library-data.ts';
 
@@ -58,4 +58,26 @@ test('the nutrition guide covers both diet questions and only has a Russian rout
   assert.deepEqual(lessonsForArticle('ru', nutrition.slug).map(l => l.id).sort(), ['ru-juice', 'ru-sweets']);
   assert.equal(lessonsForArticle('fa', nutrition.slug).length, 0);
   assert(existsSync(new URL('../src/pages/articles/' + nutrition.slug + '.astro', import.meta.url)));
+});
+
+
+test('every hosted player maps to exactly one original post and real local assets', () => {
+  const ids = new Set(topics.map(t => t.id)); let native = ids.size, conditional = 0;
+  for (const group of Object.values(lessons)) {
+    for (const lesson of group) {
+      for (const post of lesson.posts) {
+        const clip = localClipForPost(lesson, post);
+        if (clip) {
+          assert(!post.instagramEmbed, clip.id);
+          assert(!ids.has(clip.id), clip.id); ids.add(clip.id);
+          assert(clip.seconds > 0 && Number.isFinite(clip.seconds), clip.id);
+          assert(existsSync(new URL('../public/videos/' + clip.id + '.mp4', import.meta.url)), clip.id);
+          assert(existsSync(new URL('../public/videos/' + clip.id + '.jpg', import.meta.url)), clip.id);
+          native++;
+        } else if (post.instagramEmbed) conditional++;
+      }
+    }
+  }
+  assert.equal(native, 18);
+  assert.equal(conditional, 2);
 });

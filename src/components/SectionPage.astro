@@ -11,7 +11,7 @@ import Contact from '../sections/contact/Contact.astro';
 import Articles from '../sections/articles/Articles.astro';
 import { getDictionary, localeUrl, sectionUrl, isHidden, type Locale, type SectionId } from '../i18n';
 import { breadcrumb, faqPage, libraryList, topicsList } from '../lib/seo';
-import { localPlayers, videoSchema } from '../lib/videos';
+import { lessonPlayers, videoSchema } from '../lib/videos';
 import { getPages } from '../content';
 import { libraryUi } from '../content/library-ui';
 
@@ -28,9 +28,9 @@ const schema: Record<string, unknown>[] = [
 if (section === 'services') schema.push(faqPage(pages.faq.items));
 if (section === 'articles') schema.push(libraryList(lang, libraryUi[lang].title, sectionUrl(lang, 'articles'), Astro.site!));
 if (section === 'tutorials' && lang === 'fa') schema.push(topicsList(seo.title, sectionUrl(lang, 'tutorials'), Astro.site!));
-if (section === 'tutorials' && lang === 'ru') {
+if (section === 'tutorials' && lang !== 'en') {
   const hub = new URL(sectionUrl(lang, 'tutorials'), Astro.site).href;
-  for (const player of localPlayers.filter(p => p.lang === lang)) {
+  for (const player of lessonPlayers.filter(p => p.lang === lang)) {
     schema.push({ ...videoSchema(player, Astro.site!), '@id': `${hub}#${player.id}` });
   }
 }
