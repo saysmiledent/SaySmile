@@ -137,7 +137,7 @@ for url, page in pages.items():
             timestamp = datetime.fromisoformat(upload.replace('Z', '+00:00'))
             assert timestamp.utcoffset() is not None, (url, 'video timezone missing')
             assert video.get('inLanguage') == page.lang, (url, 'wrong video language')
-            assert re.fullmatch(r'PT[1-9]\d*S', video['duration']), (url, video['duration'])
+            assert re.fullmatch(r'PT[1-9]\d*(?:\.\d+)?S', video['duration']), (url, video['duration'])
             assert video['sameAs'] in page.links, (url, 'missing original link')
             player = video['embedUrl']
             assert player not in urls, (player, 'player should be outside sitemap')

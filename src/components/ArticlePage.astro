@@ -12,6 +12,8 @@ import { articles, type Article } from '../content/articles';
 import { libraryArticles, firstAuthor } from '../content/library-articles';
 import { libraryArticleUi, categories, evidenceNote } from '../content/library-ui';
 import ReelLinks from './ReelLinks.astro';
+import NativeReel from './NativeReel.astro';
+import { playersForArticle, videoSchema } from '../lib/videos';
 import { nutrition } from '../content/tutorials';
 import EvidenceMark from './EvidenceMark.astro';
 import { topicsForArticle, topicPath } from '../content/topics';
@@ -48,7 +50,9 @@ const meta = lib
   ? `${nf} ${lu.minutes} · ${lu.retelling(`\u2068${firstAuthor(lib)}\u2069`, `\u2068${lib.journal}\u2069`, num(lib.year))}`
   : `${date} · ${nf} ${p.minutes} · ${p.author}: ${t.hero.doctor}`;
 
+const articlePlayers = playersForArticle(lang, article.slug);
 const schema = [
+  ...articlePlayers.map(player => ({ ...videoSchema(player, origin), '@id': `${url}#video-${player.id}` })),
   breadcrumb([
     { name: 'SaySmile', path: localeUrl(lang) },
     { name: t.nav.articles, path: sectionUrl(lang, 'articles') },
@@ -149,7 +153,15 @@ const schema = [
           <h2 id="vt-h">ویدیو و اسلاید دربارهٔ همین موضوع</h2>
           <ul>
             {linkedTopics.map((x) => (
-              <li><a href={localeUrl(lang, topicPath(x))}><strong>{x.title}</strong><span>ریل کوتاه، {x.slides.length.toLocaleString('fa-IR', { useGrouping: false })} اسلاید قدم‌به‌قدم و مقاله‌های مرتبط</span></a></li>
+              <li>
+                {articlePlayers.some(p => p.id === x.id) && (
+                  <div>
+                    <NativeReel id={x.id} title={x.title} lang={lang} />
+                    <a href={x.reel.instagram} target="_blank" rel="noopener noreferrer">ویدیو در اینستاگرام</a>
+                  </div>
+                )}
+                <a href={localeUrl(lang, topicPath(x))}><strong>{x.title}</strong><span>ریل کوتاه، {x.slides.length.toLocaleString('fa-IR', { useGrouping: false })} اسلاید قدم‌به‌قدم و مقاله‌های مرتبط</span></a>
+              </li>
             ))}
           </ul>
         </aside>

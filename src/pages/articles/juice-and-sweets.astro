@@ -5,6 +5,7 @@ import ReelLinks from '../../components/ReelLinks.astro';
 import { getPages } from '../../content';
 import { nutrition as guide, lessonsForArticle } from '../../content/tutorials';
 import { localeUrl, sectionUrl } from '../../i18n';
+import { playersForArticle, videoSchema } from '../../lib/videos';
 import { breadcrumb } from '../../lib/seo';
 
 const path = `articles/${guide.slug}/`;
@@ -12,6 +13,7 @@ const url = new URL(localeUrl('ru', path), Astro.site).href;
 const lessons = lessonsForArticle('ru', guide.slug);
 const back = { href: sectionUrl('ru', 'articles'), label: 'Все статьи' };
 const schema = [
+  ...playersForArticle('ru', guide.slug).map(player => ({ ...videoSchema(player, Astro.site!), '@id': `${url}#video-${player.id}` })),
   breadcrumb([
     { name: 'SaySmile', path: localeUrl('ru') },
     { name: back.label, path: back.href },

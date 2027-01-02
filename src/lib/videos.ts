@@ -1,5 +1,5 @@
 import { topics } from '../content/topics';
-import { lessons } from '../content/tutorials';
+import { lessons, lessonsForArticle } from '../content/tutorials';
 import { localeUrl, type Locale } from '../i18n';
 
 export const localPlayers = [
@@ -11,6 +11,14 @@ export const localPlayers = [
     summary: l.text, ...l.posts[0],
   }] : [])),
 ];
+
+export function playersForArticle(lang: Locale, slug: string) {
+  const ids = new Set(lessonsForArticle(lang, slug).filter(l => l.seconds).map(l => l.id));
+  if (lang === 'fa') {
+    for (const t of topics.filter(t => t.articles[0] === slug)) ids.add(t.id);
+  }
+  return localPlayers.filter(p => p.lang === lang && ids.has(p.id));
+}
 
 export function videoSchema(player: typeof localPlayers[number], origin: URL) {
   const base = new URL(import.meta.env.BASE_URL, origin);

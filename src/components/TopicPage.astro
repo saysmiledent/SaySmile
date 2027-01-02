@@ -46,7 +46,7 @@ const schema = [
 
   <section class="sheet" aria-labelledby="reel-h">
     <div class="container reel">
-      <video controls preload="none" playsinline width="720" height="1280" poster={`${base}/videos/${t.id}.jpg`} aria-label={t.reel.alt}>
+      <video controls preload="metadata" playsinline width="720" height="1280" poster={`${base}/videos/${t.id}.jpg`} aria-label={t.reel.alt}>
         <source src={`${base}/videos/${t.id}.mp4`} type="video/mp4" />
       </video>
       <div class="reel__text">

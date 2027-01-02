@@ -59,3 +59,23 @@ test('the nutrition guide covers both diet questions and only has a Russian rout
   assert.equal(lessonsForArticle('fa', nutrition.slug).length, 0);
   assert(existsSync(new URL('../src/pages/articles/' + nutrition.slug + '.astro', import.meta.url)));
 });
+
+
+test('native players have checked-in video and poster; embed-only posts are explicit', () => {
+  for (const group of Object.values(lessons)) {
+    for (const lesson of group) {
+      if (lesson.seconds) {
+        assert(existsSync(new URL('../public/videos/' + lesson.id + '.mp4', import.meta.url)), lesson.id);
+        assert(existsSync(new URL('../public/videos/' + lesson.id + '.jpg', import.meta.url)), lesson.id);
+        assert(!lesson.posts[0].instagramEmbed, lesson.id);
+      }
+      for (const p of lesson.posts) {
+        if (p.instagramEmbed) assert(!lesson.seconds, lesson.id);
+      }
+    }
+  }
+  assert(lessons.ru.find(l => l.id === 'ru-juice')?.seconds === 21.24);
+  assert(lessons.ru.find(l => l.id === 'ru-floss')?.seconds === 25.8);
+  assert(lessons.ru.find(l => l.id === 'ru-sweets')?.posts[0].instagramEmbed);
+
+});

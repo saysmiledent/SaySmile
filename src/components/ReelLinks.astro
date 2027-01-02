@@ -1,6 +1,8 @@
 ---
+import NativeReel from './NativeReel.astro';
+import InstagramReelEmbed from './InstagramReelEmbed.astro';
 import { lessonsForArticle } from '../content/tutorials';
-import { sectionUrl, type Locale } from '../i18n';
+import { type Locale } from '../i18n';
 
 interface Props { lang: Locale; slug: string }
 const { lang, slug } = Astro.props;
@@ -16,12 +18,8 @@ const format = new Intl.DateTimeFormat(fa ? 'fa-IR' : 'ru-RU', {
   <section class="lesson" id={lesson.id} aria-labelledby={`heading-${lesson.id}`}>
     <h2 id={`heading-${lesson.id}`}>{lesson.title}</h2>
     <p>{lesson.text}</p>
+    {lesson.seconds && <NativeReel id={lesson.id} title={lesson.title} lang={lang} />}
     <div class="actions">
-      {lesson.seconds && (
-        <a href={`${sectionUrl(lang, 'tutorials')}#${lesson.id}`}>
-          {fa ? 'پخش در سایت' : 'Смотреть на сайте'}
-        </a>
-      )}
       {lesson.posts.map((post) => (
         <a href={post.instagram} target="_blank" rel="noopener noreferrer" data-reel>
           {fa ? 'ویدیو در اینستاگرام' : 'Видео в Instagram'}
@@ -29,6 +27,9 @@ const format = new Intl.DateTimeFormat(fa ? 'fa-IR' : 'ru-RU', {
         </a>
       ))}
     </div>
+    {!lesson.seconds && lesson.posts.filter(post => post.instagramEmbed).map(post => (
+      <InstagramReelEmbed permalink={post.instagram} label={format.format(new Date(post.uploaded))} lang={lang} />
+    ))}
     <div class="sources">
       {lesson.sources.map(([label, href]) => <a href={href} target="_blank" rel="noopener noreferrer">{label}</a>)}
     </div>

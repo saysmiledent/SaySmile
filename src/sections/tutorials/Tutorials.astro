@@ -19,6 +19,7 @@ const date = new Intl.DateTimeFormat(lang === 'fa' ? 'fa-IR' : 'ru-RU', {
 });
 const read = lang === 'fa' ? 'خواندن مقاله' : 'Читать статью';
 const watch = lang === 'fa' ? 'دیدن در اینستاگرام' : 'Смотреть в Instagram';
+const roundSeconds = (n: number) => Math.round(n);
 const article = (v: typeof videos[number]) => `${localeUrl(lang, `articles/${v.article}/`)}#${v.id}`;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
@@ -75,7 +76,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
             </div>
             <div class="actions">
               <a href={article(v)} aria-label={`${read} · ${v.title}`}>{read}</a>
-              <a href={v.posts[0].instagram} aria-label={`${watch} · ${v.title}`} rel="noopener noreferrer" target="_blank">{watch}</a>
+              {v.posts.some(post => post.instagramEmbed) ? (
+                <a href={article(v)}>{lang === 'fa' ? 'پخش‌کننده در مقاله' : 'Плеер в статье'}</a>
+              ) : (
+                <a href={v.posts[0].instagram} aria-label={`${watch} · ${v.title}`} rel="noopener noreferrer" target="_blank">{watch}</a>
+              )}
             </div>
           </li>
         ))}
@@ -91,7 +96,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
                 <h2>{v.title}</h2>
                 <p>{v.text}</p>
                 <div class="actions">
-                  <span dir="ltr">{Math.floor(v.seconds! / 60)}:{String(v.seconds! % 60).padStart(2, '0')}</span>
+                  <span dir="ltr">{Math.floor(roundSeconds(v.seconds!) / 60)}:{String(roundSeconds(v.seconds!) % 60).padStart(2, '0')}</span>
                   <a href={article(v)} aria-label={`${read} · ${v.title}`}>{read}</a>
                   <a href={v.posts[0].instagram} aria-label={`${watch} · ${v.title}`} target="_blank" rel="noopener noreferrer">{watch}</a>
                 </div>
